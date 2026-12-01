@@ -1,10 +1,14 @@
-; base optimisé test routine init lcd
-; Sauvegardé le 22.11.2026 21:04:15
+; base_optimis_test_routine_init_lcd
+; Sauvegardé le 01.12.2026 22:22:08
 ; Émulateur Z80 — github.com/Random-pnj/ASM-z80
 
-; base optimisé avec annotation
-; Sauvegardé le 04/03/26 08:04
-; Émulateur Z80 — Assembleur Complet
+; base optimisÃ© test routine init lcd
+; SauvegardÃ© le 22.11.2026 21:04:15
+; Ãmulateur Z80 â github.com/Random-pnj/ASM-z80
+
+; base optimisÃ© avec annotation
+; SauvegardÃ© le 04/03/26 08:04
+; Ãmulateur Z80 â Assembleur Complet
 ;============================================================
 
 ;===============================================================================
@@ -13,18 +17,18 @@
 ;===============================================================================
 
 ;--- PIO 1 : LCD 128x64 -------------------------------------------------------
-PIO1_DATA_LCD   EQU     $20                     ; Port A : données LCD
-PIO1_INST_LCD   EQU     $21                     ; Port B : contrôle LCD
-PIO1_CTRL_DATA  EQU     $22                     ; Registre contrôle Port A
-PIO1_CTRL_INST  EQU     $23                     ; Registre contrôle Port B
+PIO1_DATA_LCD   EQU     $20                     ; Port A : donnÃ©es LCD
+PIO1_INST_LCD   EQU     $21                     ; Port B : contrÃ´le LCD
+PIO1_CTRL_DATA  EQU     $22                     ; Registre contrÃ´le Port A
+PIO1_CTRL_INST  EQU     $23                     ; Registre contrÃ´le Port B
 
 ;--- PIO 2 : Clavier ----------------------------------------------------------
 DATAA           EQU     $40                     ; Port A : scan lignes (sortie)
-DATAB           EQU     $41                     ; Port B : lecture colonnes (entrée)
-CTRLA           EQU     $42                     ; Registre contrôle Port A
-CTRLB           EQU     $43                     ; Registre contrôle Port B
+DATAB           EQU     $41                     ; Port B : lecture colonnes (entrÃ©e)
+CTRLA           EQU     $42                     ; Registre contrÃ´le Port A
+CTRLB           EQU     $43                     ; Registre contrÃ´le Port B
 
-;--- PIO 3 : Réserve ----------------------------------------------------------
+;--- PIO 3 : RÃ©serve ----------------------------------------------------------
 DATAA_3         EQU     $60
 DATAB_3         EQU     $61
 CTRLA_3         EQU     $62
@@ -43,25 +47,25 @@ CLR_LCD         EQU     $01
 CRS_BLINK       EQU     $0f
 CRS_HOME        EQU     $02
 
-;--- Signaux contrôle LCD (câblés sur Port B PIO1) ----------------------------
-RS              EQU     %00000001               ; Register Select : 0=commande / 1=donnée
-RW              EQU     %00000100               ; Read/Write      : 0=écriture / 1=lecture
+;--- Signaux contrÃ´le LCD (cÃ¢blÃ©s sur Port B PIO1) ----------------------------
+RS              EQU     %00000001               ; Register Select : 0=commande / 1=donnÃ©e
+RW              EQU     %00000100               ; Read/Write      : 0=Ã©criture / 1=lecture
 EP              EQU     %00000010               ; Enable          : front montant valide le bus
 ;--- Modes PIO ----------------------------------------------------------------
 
 OUTPUT_MODE     EQU     $0F                     ; Mode 0 : 8 bits sortie
-INPUT_MODE      EQU     $4F                     ; Mode 1 : 8 bits entrée
+INPUT_MODE      EQU     $4F                     ; Mode 1 : 8 bits entrÃ©e
 BIDIRECTIONAL_MODE  EQU     $8F                 ; Mode 2 : bidirectionnel (Port A seulement)
-BIT_CONTROL_MODE    EQU     $CF                 ; Mode 3 : contrôle bit à bit
+BIT_CONTROL_MODE    EQU     $CF                 ; Mode 3 : contrÃ´le bit Ã  bit
 ENABLE_INTERRUPT    EQU     $83                 ; Active les interruptions PIO
-DISABLE_INTERRUPT   EQU     $03                 ; Désactive les interruptions PIO
+DISABLE_INTERRUPT   EQU     $03                 ; DÃ©sactive les interruptions PIO
 
 ;--- Divers -------------------------------------------------------------------
 CHAR_BUFFER_SIZE    EQU     40                  ; Taille max du buffer de saisie clavier
 
 
 ;===============================================================================
-;  RESET — vecteur $0000
+;  RESET â vecteur $0000
 ;===============================================================================
 
             JP      RAM_CLEAN               ; Au reset, saute vers l'initialisation
@@ -71,21 +75,21 @@ CHAR_BUFFER_SIZE    EQU     40                  ; Taille max du buffer de saisie
 ;  INITIALISATION
 ;===============================================================================
 
-; Remise à zéro de la RAM de travail ($10 dans chaque octet)
+; Remise Ã  zÃ©ro de la RAM de travail ($10 dans chaque octet)
 RAM_CLEAN:
-            LD      HL, DEBUT_RAM           ; HL pointe sur le début de la RAM
+            LD      HL, DEBUT_RAM           ; HL pointe sur le dÃ©but de la RAM
             LD      A, $00                  ; Valeur de remplissage
 RAM_CLEAN1:
-            LD      (HL), A                 ; Écrit $10 dans l'octet courant
-            INC     HL                      ; Passe à l'octet suivant
-            DJNZ    RAM_CLEAN1              ; Répète B fois (B=256 au départ)
+            LD      (HL), A                 ; Ãcrit $10 dans l'octet courant
+            INC     HL                      ; Passe Ã  l'octet suivant
+            DJNZ    RAM_CLEAN1              ; RÃ©pÃ¨te B fois (B=256 au dÃ©part)
 
 ; Copie les valeurs initiales (INIT_REG) vers la RAM de travail (DEBUT_RAM)
 INISIALISATION_WORKSPACE:
             LD      HL, INIT_REG            ; HL = source (table en ROM)
             LD      DE, DEBUT_RAM           ; DE = destination (RAM)
-            LD      BC, INIT_REG_END-INIT_REG  ; BC = nombre d'octets à copier
-            LDIR                            ; Copie BC octets de HL vers DE (auto-incrémente)
+            LD      BC, INIT_REG_END-INIT_REG  ; BC = nombre d'octets Ã  copier
+            LDIR                            ; Copie BC octets de HL vers DE (auto-incrÃ©mente)
 
 ; Active le mode interruption 1 (vecteur fixe $0038)
 INITIALISATION_INTERUPT:
@@ -95,7 +99,7 @@ INITIALISATION_INTERUPT:
 
 
 ;===============================================================================
-;  GESTIONNAIRE D'INTERRUPTION — vecteur $0038 (IRQ mode 1)
+;  GESTIONNAIRE D'INTERRUPTION â vecteur $0038 (IRQ mode 1)
 ;===============================================================================
 
 .ORG    $38                 ; Le Z80 saute ici sur chaque IRQ
@@ -106,10 +110,10 @@ INTERRUPT:
             CALL    INTERUPT_ROUTINE        ; Appelle le traitement IRQ
             EX      AF, AF'             ; Restaure A et flags
             EXX                             ; Restaure BC, DE, HL
-            EI                              ; Réarme le flip-flop IRQ (désactivé à l'entrée)
+            EI                              ; RÃ©arme le flip-flop IRQ (dÃ©sactivÃ© Ã  l'entrÃ©e)
             RET                             ; Retour d'interruption
 
-; Traitement IRQ : incrémente COUNTER et l'affiche en décimal sur LCD
+; Traitement IRQ : incrÃ©mente COUNTER et l'affiche en dÃ©cimal sur LCD
 INTERUPT_ROUTINE:
             LD      b, 1
 INTERUPT_ROUTINE1:
@@ -136,7 +140,7 @@ INTERUPT_ROUTINE1:
 
 
 ;===============================================================================
-;  VECTEUR NMI — $0066 (interruption non masquable)
+;  VECTEUR NMI â $0066 (interruption non masquable)
 ;===============================================================================
 
 .ORG    $66                 ; Le Z80 saute ici sur un NMI
@@ -146,18 +150,18 @@ NMI:
 
 ; Handler NMI : envoie $AA sur le LCD (signal de diagnostic)
 NMI_INSTRUCTION:
-            LD      A, $AA                  ; Valeur test ($AA = 10101010b, facile à voir sur LED)
-            OUT     (PIO1_DATA_LCD), A      ; Envoie sur le port données LCD
-            EI                              ; Réarme les interruptions
+            LD      A, $AA                  ; Valeur test ($AA = 10101010b, facile Ã  voir sur LED)
+            OUT     (PIO1_DATA_LCD), A      ; Envoie sur le port donnÃ©es LCD
+            EI                              ; RÃ©arme les interruptions
             RET                             ; Retour NMI
 
 
 ;===============================================================================
-;  TABLE VALEURS INITIALES RAM (copiée vers $0900 au démarrage par LDIR)
+;  TABLE VALEURS INITIALES RAM (copiÃ©e vers $0900 au dÃ©marrage par LDIR)
 ;===============================================================================
 
 INIT_REG:
-            DB      $AA                     ; WRKSPC        : marqueur de RAM initialisée
+            DB      $AA                     ; WRKSPC        : marqueur de RAM initialisÃ©e
             DB      $00                     ; KEYBOARD_PTR  : pointeur position clavier
             DB      $00                     ; CARRIAGE_RET  : octet retour chariot
             DB      $00, $80                ; LCD_AC_X      : adresse X curseur graphique (poids faible, poids fort)
@@ -173,19 +177,19 @@ INIT_REG:
             DB      $00, $00                ; COUNTER_2     : compteur secondaire
             DB      $00, $00                ; BUFPTR        : pointeur courant dans buffer BIN>DEC
             DB      $00                     ; CURLEN        : longueur courante du buffer BIN>DEC
-            DB      $00                     ; NGFLAG        : signe du nombre (0=positif, <>0=négatif)
-            DB      0, 0, 0, 0, 0, 0, 0, 0  ; DECIMAL_OUT_BUFFER : buffer sortie décimale (8 octets)
+            DB      $00                     ; NGFLAG        : signe du nombre (0=positif, <>0=nÃ©gatif)
+            DB      0, 0, 0, 0, 0, 0, 0, 0  ; DECIMAL_OUT_BUFFER : buffer sortie dÃ©cimale (8 octets)
             DB      $00, $00                ; DISPLAY       : compteur de passes affichage graphique
-            DB      $00, $00                ; KEY_BUFFER    : dernière touche lue
-            DB      "12345", $00            ; MEM_BUFFER    : buffer mémoire de test (chaîne + terminateur)
+            DB      $00, $00                ; KEY_BUFFER    : derniÃ¨re touche lue
+            DB      "12345", $00            ; MEM_BUFFER    : buffer mÃ©moire de test (chaÃ®ne + terminateur)
             DB      $00, $00                ; BIT_BUFFER    : buffer de bits divers
-            DB      $00                     ; CURSEUR_ADR   : adresse curseur texte LCD (0 à $40)
-            DB      $00                     ; CHAR_POS      : index courant dans CHAR_BUFFER (0 à 39)
+            DB      $00                     ; CURSEUR_ADR   : adresse curseur texte LCD (0 Ã  $40)
+            DB      $00                     ; CHAR_POS      : index courant dans CHAR_BUFFER (0 Ã  39)
 INIT_REG_END:
 
 
 ;===============================================================================
-;  INITIALISATION DES PÉRIPHÉRIQUES
+;  INITIALISATION DES PÃRIPHÃRIQUES
 ;===============================================================================
 
 INISIALISATION_PERIFERIQUE:
@@ -193,23 +197,23 @@ INISIALISATION_PERIFERIQUE:
             CALL    SETPIO2                 ; Configure PIO2 pour le clavier
             JP      INISIALISATION_ECRAN_LCD  ; Lance l'init LCD graphique
 
-; PIO1 : Port A et B en sortie (données LCD + signaux contrôle)
+; PIO1 : Port A et B en sortie (donnÃ©es LCD + signaux contrÃ´le)
 SETPIO1:
-            LD      A, OUTPUT_MODE          ; Charge le mot de contrôle mode sortie ($0F)
-            OUT     (PIO1_CTRL_DATA), A     ; Configure Port A en sortie (données vers LCD)
-            LD      A, OUTPUT_MODE          ; Même valeur pour Port B
+            LD      A, OUTPUT_MODE          ; Charge le mot de contrÃ´le mode sortie ($0F)
+            OUT     (PIO1_CTRL_DATA), A     ; Configure Port A en sortie (donnÃ©es vers LCD)
+            LD      A, OUTPUT_MODE          ; MÃªme valeur pour Port B
             OUT     (PIO1_CTRL_INST), A     ; Configure Port B en sortie (RS/RW/EN vers LCD)
             RET
 
-; PIO2 : Port A en sortie (active les lignes clavier), Port B en entrée (lit les colonnes)
+; PIO2 : Port A en sortie (active les lignes clavier), Port B en entrÃ©e (lit les colonnes)
 SETPIO2:
             LD      A, OUTPUT_MODE          ; Mode sortie pour Port A
             OUT     (CTRLA), A              ; Port A = sortie : envoie les masques de scan
-            LD      A, INPUT_MODE           ; Mode entrée pour Port B
-            OUT     (CTRLB), A              ; Port B = entrée : reçoit l'état des colonnes
+            LD      A, INPUT_MODE           ; Mode entrÃ©e pour Port B
+            OUT     (CTRLB), A              ; Port B = entrÃ©e : reÃ§oit l'Ã©tat des colonnes
             RET
 
-; PIO3 : même config que PIO2 (port de réserve, non utilisé)
+; PIO3 : mÃªme config que PIO2 (port de rÃ©serve, non utilisÃ©)
 SETPIO3:
             LD      A, OUTPUT_MODE
             OUT     (CTRLA_3), A
@@ -220,10 +224,10 @@ SETPIO3:
 ; Diagnostic : fait tourner un bit sur PIO1 (visible sur LED ou oscilloscope)
 TEST_PIO:
             LD      A, (PIO_TEST)           ; Charge la valeur courante du registre de test
-            RLC     A                       ; Rotation à gauche : le bit tourne de D0 à D7
+            RLC     A                       ; Rotation Ã  gauche : le bit tourne de D0 Ã  D7
             LD      (PIO_TEST), A           ; Sauvegarde la nouvelle valeur
-            OUT     (PIO1_DATA_LCD), A      ; Envoie sur Port A (données)
-            OUT     (PIO1_INST_LCD), A      ; Envoie sur Port B (contrôle)
+            OUT     (PIO1_DATA_LCD), A      ; Envoie sur Port A (donnÃ©es)
+            OUT     (PIO1_INST_LCD), A      ; Envoie sur Port B (contrÃ´le)
             RET
 
 
@@ -232,7 +236,7 @@ TEST_PIO:
 ;===============================================================================
 
 PROGRAMME:
-            NOP                             ; Pas d'opération (point d'entrée propre)
+            NOP                             ; Pas d'opÃ©ration (point d'entrÃ©e propre)
             NOP
             NOP
 ; Tombe dans KEYIN pour lire le clavier
@@ -242,14 +246,14 @@ PROGRAMME:
 ;  CLAVIER MATRICIEL TRS-80 / CoCo2  (matrice 8 lignes x 8 colonnes)
 ;===============================================================================
 
-; Lit une touche et exécute l'action correspondante
-; HL = table de caractères active (KEY_MAP ou KEY_MAP_UPPER)
+; Lit une touche et exÃ©cute l'action correspondante
+; HL = table de caractÃ¨res active (KEY_MAP ou KEY_MAP_UPPER)
 KEYIN:
-            LD      HL, KEY_MAP             ; Charge l'adresse de la table minuscules par défaut
+            LD      HL, KEY_MAP             ; Charge l'adresse de la table minuscules par dÃ©faut
 
 KEY_IN:
-            LD      BC, 175                 ; Durée anti-rebond = 175 ms
-            CALL    DELAY                   ; Attend la fin du rebond mécanique
+            LD      BC, 175                 ; DurÃ©e anti-rebond = 175 ms
+            CALL    DELAY                   ; Attend la fin du rebond mÃ©canique
 
             LD      E, 00000001b            ; Masque de scan : bit 0 = ligne 0 active
             LD      C, DATAB                ; C = adresse Port B pour l'instruction IN (C)
@@ -259,55 +263,55 @@ KEY_IN:
 ; Boucle de scan : active une ligne, lit les colonnes, recommence si rien
 KEY_KEY:
             LD      A, E                    ; Charge le masque de ligne courant
-            OUT     DATAA, A                ; Envoie le masque sur Port A → active la ligne
-            RLC     E                       ; Décale le masque d'un bit vers la gauche (ligne suivante)
-            IN      A, (C)                  ; Lit Port B : 0 = colonne inactive, 1 = touche pressée
-            LD      B, A                    ; Sauvegarde l'état des colonnes dans B
-            ADD     A, 0                    ; Met à jour les flags sans modifier A
-            JR      Z, KEY_KEY              ; Si A=0 (aucune touche) → continue le scan
+            OUT     DATAA, A                ; Envoie le masque sur Port A â active la ligne
+            RLC     E                       ; DÃ©cale le masque d'un bit vers la gauche (ligne suivante)
+            IN      A, (C)                  ; Lit Port B : 0 = colonne inactive, 1 = touche pressÃ©e
+            LD      B, A                    ; Sauvegarde l'Ã©tat des colonnes dans B
+            ADD     A, 0                    ; Met Ã  jour les flags sans modifier A
+            JR      Z, KEY_KEY              ; Si A=0 (aucune touche) â continue le scan
 
-; Calcul de l'index de colonne dans D (D = numéro_ligne × 8)
+; Calcul de l'index de colonne dans D (D = numÃ©ro_ligne Ã 8)
             XOR     A                       ; A = 0, efface aussi les flags
             LD      C, A                    ; C = 0 (compteur de colonne)
 X_COUNT:
-            INC     D                       ; Incrémente l'index de ligne
+            INC     D                       ; IncrÃ©mente l'index de ligne
             RRC     E                       ; Rotation droite sur E pour retrouver le bit de ligne actif
             JR      NC, X_COUNT             ; Continue tant que le bit carry n'est pas sorti (bit actif)
-            DEC     D                       ; Ajuste (on a incrémenté une fois de trop)
-            RLC     D                       ; Décale D de 3 bits à gauche = multiplie par 8
+            DEC     D                       ; Ajuste (on a incrÃ©mentÃ© une fois de trop)
+            RLC     D                       ; DÃ©cale D de 3 bits Ã  gauche = multiplie par 8
             RLC     D
-            RLC     D                       ; D = numéro_ligne × 8 = offset dans la table
+            RLC     D                       ; D = numÃ©ro_ligne Ã 8 = offset dans la table
 
 ; Calcul de l'index de colonne dans C
 Y_COUNT:
-            INC     C                       ; Incrémente l'index de colonne
-            RRC     B                       ; Rotation droite sur B (état colonnes)
-            JR      NC, Y_COUNT             ; Continue tant que le bit actif n'est pas trouvé
+            INC     C                       ; IncrÃ©mente l'index de colonne
+            RRC     B                       ; Rotation droite sur B (Ã©tat colonnes)
+            JR      NC, Y_COUNT             ; Continue tant que le bit actif n'est pas trouvÃ©
             DEC     C                       ; Ajuste (un de trop)
 
-; Lecture du caractère dans la table à l'index (D + C)
+; Lecture du caractÃ¨re dans la table Ã  l'index (D + C)
             ADD     A, D                    ; A = offset ligne
             ADD     A, C                    ; A = offset ligne + colonne = index dans la table
             ADD     A, L                    ; A = index + base basse de HL (table)
-            LD      L, A                    ; Met à jour L → HL pointe sur le caractère
-            LD      A, (HL)                 ; Charge le caractère de la table en A
+            LD      L, A                    ; Met Ã  jour L â HL pointe sur le caractÃ¨re
+            LD      A, (HL)                 ; Charge le caractÃ¨re de la table en A
 
-; Test des touches spéciales (flèches de navigation)
-            CP      $F1                     ; Est-ce la flèche HAUT ?
-            JP      Z, UP                   ; Oui → gère le déplacement vers le haut
-            CP      $F2                     ; Est-ce la flèche BAS ?
+; Test des touches spÃ©ciales (flÃ¨ches de navigation)
+            CP      $F1                     ; Est-ce la flÃ¨che HAUT ?
+            JP      Z, UP                   ; Oui â gÃ¨re le dÃ©placement vers le haut
+            CP      $F2                     ; Est-ce la flÃ¨che BAS ?
             JP      Z, DOWN
-            CP      $F3                     ; Est-ce la flèche GAUCHE ?
+            CP      $F3                     ; Est-ce la flÃ¨che GAUCHE ?
             JP      Z, LEFT
-            CP      $F4                     ; Est-ce la flèche DROITE ?
+            CP      $F4                     ; Est-ce la flÃ¨che DROITE ?
             JP      Z, RIGHT
 
-            JP      SANS_NOMBRE             ; Pas une flèche → teste les autres touches
+            JP      SANS_NOMBRE             ; Pas une flÃ¨che â teste les autres touches
 
-; Raccourcis numériques (touches 1-9 lancent des programmes)
-            CP      "1"                     ; Touche "1" → mode texte LCD
+; Raccourcis numÃ©riques (touches 1-9 lancent des programmes)
+            CP      "1"                     ; Touche "1" â mode texte LCD
             JP      Z, INISIALISATION_ECRAN_LCd
-            CP      "2"                     ; Touche "2" → mode graphique LCD
+            CP      "2"                     ; Touche "2" â mode graphique LCD
             JP      Z, INISIALISATION_ECRAN_LCD_GRAPH
             CP      "3"
             JP      Z, PROG_3
@@ -325,7 +329,7 @@ Y_COUNT:
             JP      Z, PROG_9
 
 SANS_NOMBRE:
-            CP      $0D                     ; Touche Entrée (CR) ?
+            CP      $0D                     ; Touche EntrÃ©e (CR) ?
             JP      Z, ENTER_PRESSED
             CP      $1B                     ; Touche Escape ?
             JP      Z, CLEAR_PRESSED
@@ -334,25 +338,25 @@ SANS_NOMBRE:
             CP      $0F                     ; Touche Shift ?
             JP      Z, SHIFT_PRESSED
 
-; Caractère ordinaire → stocke dans CHAR_BUFFER et affiche sur LCD
-            EX      AF, AF'             ; Sauvegarde A (le caractère) dans le banc alternatif
+; CaractÃ¨re ordinaire â stocke dans CHAR_BUFFER et affiche sur LCD
+            EX      AF, AF'             ; Sauvegarde A (le caractÃ¨re) dans le banc alternatif
             LD      HL, CHAR_POS            ; HL pointe sur la variable de position dans le buffer
             LD      A, (HL)                 ; Charge la position courante
             CP      CHAR_BUFFER_SIZE        ; La position atteint-elle la limite (40) ?
-            JP      Z, PROGRAMME            ; Oui → buffer plein, ignore le caractère
-            INC     (HL)                    ; Incrémente la position dans le buffer
+            JP      Z, PROGRAMME            ; Oui â buffer plein, ignore le caractÃ¨re
+            INC     (HL)                    ; IncrÃ©mente la position dans le buffer
             LD      HL, CHAR_BUFFER         ; HL = adresse de base du buffer
             ADD     A, L                    ; A = offset dans le buffer
             LD      L, A                    ; HL pointe sur la case courante du buffer
-            EX      AF, AF'             ; Restaure A (le caractère)
-            LD      (HL), A                 ; Stocke le caractère dans le buffer
-            CALL    PRINT_CHAR              ; Affiche le caractère sur le LCD
-            LD      HL, KEY_MAP             ; Recharge la table minuscules (reset après Shift)
-            JP      PROGRAMME               ; Retour à la boucle principale
+            EX      AF, AF'             ; Restaure A (le caractÃ¨re)
+            LD      (HL), A                 ; Stocke le caractÃ¨re dans le buffer
+            CALL    PRINT_CHAR              ; Affiche le caractÃ¨re sur le LCD
+            LD      HL, KEY_MAP             ; Recharge la table minuscules (reset aprÃ¨s Shift)
+            JP      PROGRAMME               ; Retour Ã  la boucle principale
 
 
 ;===============================================================================
-;  MINI-CALCULATRICE (ENTER) — syntaxe : "N + M" ou "N - M"  (chiffres simples)
+;  MINI-CALCULATRICE (ENTER) â syntaxe : "N + M" ou "N - M"  (chiffres simples)
 ;===============================================================================
 
 ENTER_PRESSED:
@@ -362,55 +366,55 @@ ENTER_PRESSED:
             JP      PROGRAMME
 
 NUMBER:
-            LD      HL, CHAR_BUFFER         ; HL pointe sur le début du buffer de saisie
-            LD      A, (HL)                 ; Charge le premier caractère
+            LD      HL, CHAR_BUFFER         ; HL pointe sur le dÃ©but du buffer de saisie
+            LD      A, (HL)                 ; Charge le premier caractÃ¨re
 
 IS_NUMBER:
             CP      " "                     ; Est-ce un espace ?
-            JP      Z, NEXT_CHAR            ; Oui → l'ignore et passe au suivant
-            CP      $40                     ; Est-ce '@' ou plus (caractère invalide) ?
-            JP      Z, ABORD                ; Oui → abandonne l'analyse
-            CP      "0"                     ; Est-ce inférieur à '0' ?
-            JP      C, ABORD                ; Oui → pas un chiffre, abandonne
+            JP      Z, NEXT_CHAR            ; Oui â l'ignore et passe au suivant
+            CP      $40                     ; Est-ce '@' ou plus (caractÃ¨re invalide) ?
+            JP      Z, ABORD                ; Oui â abandonne l'analyse
+            CP      "0"                     ; Est-ce infÃ©rieur Ã  '0' ?
+            JP      C, ABORD                ; Oui â pas un chiffre, abandonne
             SUB     $30                     ; Soustrait $30 : convertit ASCII '0'-'9' en valeur 0-9
-            LD      B, A                    ; Sauvegarde le premier opérande dans B
+            LD      B, A                    ; Sauvegarde le premier opÃ©rande dans B
 
 NEXT_CHAR1:
-            INC     HL                      ; Passe au caractère suivant dans le buffer
-            LD      A, (HL)                 ; Charge ce caractère
+            INC     HL                      ; Passe au caractÃ¨re suivant dans le buffer
+            LD      A, (HL)                 ; Charge ce caractÃ¨re
             CP      " "                     ; Est-ce un espace ?
-            CALL    Z, NEXT_CHAR1           ; Oui → saute les espaces (appel récursif)
+            CALL    Z, NEXT_CHAR1           ; Oui â saute les espaces (appel rÃ©cursif)
             CP      "+"                     ; Est-ce un '+' ?
-            JP      Z, ADDITION             ; Oui → va effectuer l'addition
+            JP      Z, ADDITION             ; Oui â va effectuer l'addition
             CP      "-"                     ; Est-ce un '-' ?
-            JP      Z, SOUSTRCTION          ; Oui → va effectuer la soustraction
-            INC     HL                      ; Passe au caractère suivant
+            JP      Z, SOUSTRCTION          ; Oui â va effectuer la soustraction
+            INC     HL                      ; Passe au caractÃ¨re suivant
             JP      IS_NUMBER               ; Recommence l'analyse
 
-; Addition : calcule B + C et affiche le résultat
+; Addition : calcule B + C et affiche le rÃ©sultat
 ADDITION:
-            INC     HL                      ; Passe après le '+'
-            LD      A, (HL)                 ; Charge le caractère suivant
+            INC     HL                      ; Passe aprÃ¨s le '+'
+            LD      A, (HL)                 ; Charge le caractÃ¨re suivant
             CP      " "                     ; Espace ?
-            JP      Z, ADDITION             ; Oui → saute les espaces
-            CP      $40                     ; Caractère invalide ?
+            JP      Z, ADDITION             ; Oui â saute les espaces
+            CP      $40                     ; CaractÃ¨re invalide ?
             JP      Z, ABORD
-            CP      "0"                     ; Inférieur à '0' ?
+            CP      "0"                     ; InfÃ©rieur Ã  '0' ?
             JP      C, ABORD
-            SUB     $30                     ; Convertit ASCII → valeur
-            LD      C, A                    ; C = deuxième opérande
-            LD      A, B                    ; A = premier opérande
+            SUB     $30                     ; Convertit ASCII â valeur
+            LD      C, A                    ; C = deuxiÃ¨me opÃ©rande
+            LD      A, B                    ; A = premier opÃ©rande
             ADD     A, C                    ; A = B + C
             ADD     A, $30                  ; Reconvertit en ASCII
-            PUSH    AF                      ; Sauvegarde le résultat
-            CALL    CLEAR_SCREEN            ; Efface l'écran avant d'afficher
-            POP     AF                      ; Restaure le résultat
-            CALL    PRINT_CHAR              ; Affiche le caractère résultat sur LCD
+            PUSH    AF                      ; Sauvegarde le rÃ©sultat
+            CALL    CLEAR_SCREEN            ; Efface l'Ã©cran avant d'afficher
+            POP     AF                      ; Restaure le rÃ©sultat
+            CALL    PRINT_CHAR              ; Affiche le caractÃ¨re rÃ©sultat sur LCD
             JP      PROGRAMME
 
-; Soustraction : calcule B - C et affiche le résultat
+; Soustraction : calcule B - C et affiche le rÃ©sultat
 SOUSTRCTION:
-            INC     HL                      ; Passe après le '-'
+            INC     HL                      ; Passe aprÃ¨s le '-'
             LD      A, (HL)
             CP      " "
             JP      Z, SOUSTRCTION          ; Saute les espaces
@@ -418,9 +422,9 @@ SOUSTRCTION:
             JP      Z, ABORD
             CP      "0"
             JP      C, ABORD
-            SUB     $30                     ; Convertit ASCII → valeur
-            LD      C, A                    ; C = deuxième opérande
-            LD      A, B                    ; A = premier opérande
+            SUB     $30                     ; Convertit ASCII â valeur
+            LD      C, A                    ; C = deuxiÃ¨me opÃ©rande
+            LD      A, B                    ; A = premier opÃ©rande
             SUB     C                       ; A = B - C
             ADD     A, $30                  ; Reconvertit en ASCII
             PUSH    AF
@@ -430,18 +434,18 @@ SOUSTRCTION:
             JP      PROGRAMME
 
 NEXT_CHAR:
-            INC     HL                      ; Avance d'un caractère dans le buffer
+            INC     HL                      ; Avance d'un caractÃ¨re dans le buffer
             JP      IS_NUMBER               ; Recommence l'analyse
 
 ABORD:
-            RET                             ; Fin de l'analyse sans résultat
+            RET                             ; Fin de l'analyse sans rÃ©sultat
 
 
 ;===============================================================================
-;  HANDLERS TOUCHES SPÉCIALES
+;  HANDLERS TOUCHES SPÃCIALES
 ;===============================================================================
 
-; ESCAPE : efface l'écran et retourne au programme
+; ESCAPE : efface l'Ã©cran et retourne au programme
 CLEAR_PRESSED:
             CALL    CLEAR_SCREEN            ; Efface le LCD et vide le buffer
             JP      PROGRAMME
@@ -449,9 +453,9 @@ ENTE_PRESSED:
             CALL    CLEAR_SCREEN            ; Efface le LCD et vide le buffer
             JP      PROGRAMME
 
-; BACKSPACE : affiche le contenu mémoire au pointeur MEM_POINTER
+; BACKSPACE : affiche le contenu mÃ©moire au pointeur MEM_POINTER
 BREAK_PRESSED:
-            CALL    PRINT_MEM               ; Lance l'affichage hexadécimal mémoire
+            CALL    PRINT_MEM               ; Lance l'affichage hexadÃ©cimal mÃ©moire
             JP      PROGRAMME
 
 ; SHIFT : bascule sur la table des majuscules et symboles
@@ -459,15 +463,15 @@ SHIFT_PRESSED:
             LD      HL, KEY_MAP_UPPER       ; Charge l'adresse de la table majuscules
             JP      KEY_IN                  ; Repart en lecture clavier avec la nouvelle table
 
-; Flèche HAUT : avance MEM_POINTER de 8 octets (affichage mémoire suivant)
+; FlÃ¨che HAUT : avance MEM_POINTER de 8 octets (affichage mÃ©moire suivant)
 UP:
-            LD      HL, (MEM_POINTER)       ; Charge le pointeur mémoire courant
-            LD      DE, $08                 ; Déplacement = 8 octets
+            LD      HL, (MEM_POINTER)       ; Charge le pointeur mÃ©moire courant
+            LD      DE, $08                 ; DÃ©placement = 8 octets
             ADD     HL, DE                  ; Avance HL de 8
             LD      (MEM_POINTER), HL       ; Sauvegarde le nouveau pointeur
             RET
 
-; Flèche BAS : recule MEM_POINTER de 8 octets
+; FlÃ¨che BAS : recule MEM_POINTER de 8 octets
 DOWN:
             LD      HL, (MEM_POINTER)
             LD      DE, $08
@@ -475,14 +479,14 @@ DOWN:
             LD      (MEM_POINTER), HL
             RET
 
-; Flèche GAUCHE : décrémente la position X du curseur texte
+; FlÃ¨che GAUCHE : dÃ©crÃ©mente la position X du curseur texte
 LEFT:
             LD      HL, POS_X               ; HL pointe sur la variable POS_X
-            DEC     (HL)                    ; Décrémente la valeur en mémoire
-            CALL    CURSOR_LCD              ; Met à jour la position curseur sur LCD
+            DEC     (HL)                    ; DÃ©crÃ©mente la valeur en mÃ©moire
+            CALL    CURSOR_LCD              ; Met Ã  jour la position curseur sur LCD
             RET
 
-; Flèche DROITE : incrémente la position X du curseur texte
+; FlÃ¨che DROITE : incrÃ©mente la position X du curseur texte
 RIGHT:
             LD      HL, POS_X
             INC     (HL)
@@ -491,56 +495,56 @@ RIGHT:
 
 
 ;===============================================================================
-;  PROGRAMMES NUMÉROTÉS (touches 1-9)
+;  PROGRAMMES NUMÃROTÃS (touches 1-9)
 ;===============================================================================
 
-; PROG 1/2/3 : balayage vertical qui efface l'écran graphique ligne par ligne
+; PROG 1/2/3 : balayage vertical qui efface l'Ã©cran graphique ligne par ligne
 PROG_1:
 PROG_2:
 PROG_3:
-            LD      A, $80                  ; $80 = adresse Y départ (ligne 0 demi-page haute)
+            LD      A, $80                  ; $80 = adresse Y dÃ©part (ligne 0 demi-page haute)
             LD      (LCD_AC_Y), A           ; Initialise le registre Y
-            LD      A, $80                  ; $80 = adresse X départ (demi-page haute)
+            LD      A, $80                  ; $80 = adresse X dÃ©part (demi-page haute)
             LD      (LCD_AC_X), A           ; Initialise le registre X
             XOR     A                       ; A = 0
             LD      HL, DISPLAY             ; HL pointe sur le compteur de passes
-            LD      (HL), A                 ; Remet le compteur à 0
+            LD      (HL), A                 ; Remet le compteur Ã  0
 
 GRAPHIQUE_MODE11:
-            CALL    SET_ADRESSE             ; Envoie les coordonnées X et Y au LCD
+            CALL    SET_ADRESSE             ; Envoie les coordonnÃ©es X et Y au LCD
             CALL    LIGNE1                  ; Envoie 16 octets nuls (efface la ligne)
-            PUSH    HL                      ; Sauvegarde HL (pointeur données)
+            PUSH    HL                      ; Sauvegarde HL (pointeur donnÃ©es)
             LD      HL, LCD_AC_Y            ; HL pointe sur le registre Y
-            INC     (HL)                    ; Passe à la ligne suivante (Y+1)
+            INC     (HL)                    ; Passe Ã  la ligne suivante (Y+1)
             LD      A, (LCD_AC_Y)           ; Recharge Y pour le comparer
             CP      $80+32                  ; A-t-on atteint la ligne 32 (fin demi-page) ?
             POP     HL                      ; Restaure HL
-            LD      BC, 1                   ; Délai = 1 ms
+            LD      BC, 1                   ; DÃ©lai = 1 ms
             CALL    DELAY
-            JP      NZ, GRAPHIQUE_MODE11    ; Non → continue la boucle
+            JP      NZ, GRAPHIQUE_MODE11    ; Non â continue la boucle
 
 SUITE1:
-            LD      A, $80                  ; Remet Y à 0 (ligne 0)
+            LD      A, $80                  ; Remet Y Ã  0 (ligne 0)
             LD      (LCD_AC_Y), A
             LD      A, $88                  ; $88 = adresse X demi-page basse
-            LD      (LCD_AC_X), A           ; Passe à la demi-page basse de l'écran
+            LD      (LCD_AC_X), A           ; Passe Ã  la demi-page basse de l'Ã©cran
             PUSH    HL
             LD      HL, DISPLAY             ; HL pointe sur le compteur de passes
-            INC     (HL)                    ; Incrémente le compteur
+            INC     (HL)                    ; IncrÃ©mente le compteur
             LD      A, (HL)                 ; Charge la valeur
             CP      2                       ; A-t-on fait 2 passes (haut + bas) ?
             POP     HL
-            JP      NZ, GRAPHIQUE_MODE11    ; Non → refait une passe sur la demi-page basse
+            JP      NZ, GRAPHIQUE_MODE11    ; Non â refait une passe sur la demi-page basse
             JP      PROGRAMME
 
 ; Envoie 16 octets nuls sur la ligne graphique courante (efface une ligne)
 LIGNE1:
             LD      B, 16                   ; Compteur = 16 octets par ligne graphique
             XOR     A                       ; A = 0 (octet d'effacement)
-            OUT     (PIO1_DATA_LCD), A      ; Envoie l'octet nul sur le bus données
-            INC     HL                      ; Avance HL (même si non utilisé ici, pour la cohérence)
-            CALL    DATAENABLE              ; Génère l'impulsion Enable avec RS=1 (données)
-            DJNZ    LIGNE1+2                ; Décrémente B, recommence si B≠0 (saute les 2 premières instr.)
+            OUT     (PIO1_DATA_LCD), A      ; Envoie l'octet nul sur le bus donnÃ©es
+            INC     HL                      ; Avance HL (mÃªme si non utilisÃ© ici, pour la cohÃ©rence)
+            CALL    DATAENABLE              ; GÃ©nÃ¨re l'impulsion Enable avec RS=1 (donnÃ©es)
+            DJNZ    LIGNE1+2                ; DÃ©crÃ©mente B, recommence si Bâ 0 (saute les 2 premiÃ¨res instr.)
             RET
 
 ; PROG 4 : affiche le sprite 8x1 octets
@@ -553,7 +557,7 @@ PROG_6:
 PROG_7:
 PROG_8:
 PROG_9:
-            JP      PROGRAMME               ; Réservés pour extensions futures
+            JP      PROGRAMME               ; RÃ©servÃ©s pour extensions futures
 
 
 ;===============================================================================
@@ -562,17 +566,17 @@ PROG_9:
 MESSAGE:    DB      "R", $00                ; Message d'accueil (mode te
 ENTER_PRESSED_MESSAGE: DB      "Enter pressed", $00
 BREAK_PRESSED_MESSAGE: DB      "Break pressed", $00
-PRINT_MEM_MESSAGE: DB      "ADRESSE:  $", $00  ; En-tête affichage mémoire
+PRINT_MEM_MESSAGE: DB      "ADRESSE:  $", $00  ; En-tÃªte affichage mÃ©moire
 
-; Init LCD en mode texte 2x16 caractères
+; Init LCD en mode texte 2x16 caractÃ¨res
 INISIALISATION_ECRAN_LCD:
             LD      BC, 100                 ; Attente 100 ms pour stabilisation alimentation
             CALL    DELAY
             LD      A, (DISPLAY_MODE)       ; Charge la commande d'init mode texte ($0E)
-            OUT     (PIO1_DATA_LCD), A      ; Envoie la commande sur le bus données
-            CALL    ENABLE                  ; 1ère impulsion Enable (LCD nécessite 2 fois)
-            CALL    ENABLE                  ; 2ème impulsion Enable
-            CALL    CLEAR_SCREEN            ; Efface l'écran
+            OUT     (PIO1_DATA_LCD), A      ; Envoie la commande sur le bus donnÃ©es
+            CALL    ENABLE                  ; 1Ã¨re impulsion Enable (LCD nÃ©cessite 2 fois)
+            CALL    ENABLE                  ; 2Ã¨me impulsion Enable
+            CALL    CLEAR_SCREEN            ; Efface l'Ã©cran
             LD      BC, 20
             CALL    DELAY
 
@@ -598,56 +602,56 @@ INISIALISATION_ECRAN_LCD_GRAPH:
 ;  AFFICHAGE GRAPHIQUE 128x64
 ;===============================================================================
 
-; Affiche BITMAP1 sur l'écran complet
-; Organisation : 2 demi-pages (X=$80 haut, X=$88 bas) × 32 lignes × 16 octets
+; Affiche BITMAP1 sur l'Ã©cran complet
+; Organisation : 2 demi-pages (X=$80 haut, X=$88 bas) Ã 32 lignes Ã 16 octets
 GRAPHIQUE_MODE:
-            LD      A, $80                  ; Y de départ = ligne 0
+            LD      A, $80                  ; Y de dÃ©part = ligne 0
             LD      (LCD_AC_Y), A
             LD      A, $80                  ; X = demi-page haute
             LD      (LCD_AC_X), A
             XOR     A                       ; A = 0
-            LD      HL, DISPLAY             ; HL → compteur de passes
-            LD      (HL), A                 ; Remet à 0 (commence par la demi-page haute)
-            LD      HL, BITMAP1             ; HL pointe sur les données du bitmap en ROM
+            LD      HL, DISPLAY             ; HL â compteur de passes
+            LD      (HL), A                 ; Remet Ã  0 (commence par la demi-page haute)
+            LD      HL, BITMAP1             ; HL pointe sur les donnÃ©es du bitmap en ROM
 
 GRAPHIQUE_MODE1:
             CALL    SET_ADRESSE             ; Positionne le curseur graphique (Y puis X)
             CALL    LIGNE                   ; Envoie 16 octets du bitmap vers le LCD
-            PUSH    HL                      ; Sauvegarde HL (avancé de 16 par LIGNE)
+            PUSH    HL                      ; Sauvegarde HL (avancÃ© de 16 par LIGNE)
             LD      HL, LCD_AC_Y            ; HL pointe sur le registre Y
-            INC     (HL)                    ; Passe à la ligne suivante
+            INC     (HL)                    ; Passe Ã  la ligne suivante
             LD      A, (LCD_AC_Y)
             CP      $80+32                  ; Fin de la demi-page (32 lignes) ?
             POP     HL
             LD      BC, 1
             CALL    DELAY
-            JP      NZ, GRAPHIQUE_MODE1     ; Non → ligne suivante
+            JP      NZ, GRAPHIQUE_MODE1     ; Non â ligne suivante
 
 SUITE:
             LD      A, $80                  ; Retour ligne 0
             LD      (LCD_AC_Y), A
-            LD      A, $88                  ; Passe à la demi-page basse (X=$88)
+            LD      A, $88                  ; Passe Ã  la demi-page basse (X=$88)
             LD      (LCD_AC_X), A
             PUSH    HL
             LD      HL, DISPLAY
-            INC     (HL)                    ; Incrémente le compteur de passes
+            INC     (HL)                    ; IncrÃ©mente le compteur de passes
             LD      A, (HL)
-            CP      2                       ; 2 passes effectuées = bitmap complet affiché ?
+            CP      2                       ; 2 passes effectuÃ©es = bitmap complet affichÃ© ?
             POP     HL
-            JP      NZ, GRAPHIQUE_MODE1     ; Non → affiche la demi-page basse
+            JP      NZ, GRAPHIQUE_MODE1     ; Non â affiche la demi-page basse
             JP      PROGRAMME
 
 ; Envoie 16 octets depuis (HL) vers le LCD (une ligne graphique = 128 pixels / 8 = 16 octets)
 LIGNE:
             LD      B, 16                   ; 16 octets par ligne graphique
             LD      A, (HL)                 ; Charge l'octet depuis le bitmap en ROM
-            OUT     (PIO1_DATA_LCD), A      ; Envoie l'octet sur le bus données LCD
+            OUT     (PIO1_DATA_LCD), A      ; Envoie l'octet sur le bus donnÃ©es LCD
             INC     HL                      ; Avance le pointeur vers l'octet suivant
             CALL    DATAENABLE              ; Valide l'octet avec impulsion Enable (RS=1)
-            DJNZ    LIGNE+2                 ; Décrémente B, recommence en sautant LD B,16
+            DJNZ    LIGNE+2                 ; DÃ©crÃ©mente B, recommence en sautant LD B,16
             RET
 
-; Envoie les coordonnées X et Y au contrôleur LCD graphique KS0108
+; Envoie les coordonnÃ©es X et Y au contrÃ´leur LCD graphique KS0108
 SET_ADRESSE:
             LD      A, (LCD_AC_Y)           ; Charge l'adresse Y ($80-$9F = lignes 0-31)
             OUT     (PIO1_DATA_LCD), A      ; Envoie Y sur le bus
@@ -657,13 +661,13 @@ SET_ADRESSE:
             CALL    ENABLE                  ; Valide avec Enable
             RET
 
-; Affiche le sprite SPRITE (8 octets) à la position LCD_AC_Y=$80, X=$81
+; Affiche le sprite SPRITE (8 octets) Ã  la position LCD_AC_Y=$80, X=$81
 PRINT_SPRITE:
-            LD      A, $80                  ; Y de départ = ligne 0
+            LD      A, $80                  ; Y de dÃ©part = ligne 0
             LD      (LCD_AC_Y), A
-            LD      A, $81                  ; X de départ = page 1
+            LD      A, $81                  ; X de dÃ©part = page 1
             LD      (LCD_AC_X), A
-            LD      HL, SPRITE              ; HL pointe sur les données du sprite
+            LD      HL, SPRITE              ; HL pointe sur les donnÃ©es du sprite
             LD      B, 8                    ; 8 octets = 8 lignes du sprite
 
 PRINT_SPRITE1:
@@ -672,11 +676,11 @@ PRINT_SPRITE1:
             INC     DE                      ; DE pointe sur l'octet suivant du sprite
             LD      A, (HL)                 ; Charge l'octet courant du sprite
             OUT     (PIO1_DATA_LCD), A      ; Envoie l'octet sur le LCD
-            CALL    DATAENABLE              ; Valide avec Enable en mode donnée
+            CALL    DATAENABLE              ; Valide avec Enable en mode donnÃ©e
             LD      HL, LCD_AC_Y            ; HL pointe sur le registre Y
-            INC     (HL)                    ; Passe à la ligne suivante (Y+1)
-            LD      HL, (LCD_AC_Y)          ; Recharge Y dans HL (pour vérification éventuelle)
-            EX      DE, HL                  ; Restaure HL = pointeur sprite (DE → HL)
+            INC     (HL)                    ; Passe Ã  la ligne suivante (Y+1)
+            LD      HL, (LCD_AC_Y)          ; Recharge Y dans HL (pour vÃ©rification Ã©ventuelle)
+            EX      DE, HL                  ; Restaure HL = pointeur sprite (DE â HL)
             DJNZ    PRINT_SPRITE1           ; Recommence pour les 8 octets
             RET
 
@@ -685,60 +689,60 @@ PRINT_SPRITE1:
 ;  SOUS-ROUTINES LCD
 ;===============================================================================
 
-; Affiche une chaîne de caractères terminée par $00
+; Affiche une chaÃ®ne de caractÃ¨res terminÃ©e par $00
 PRINT_MESSAGE:
-            LD      A, (HL)                 ; Charge le caractère courant depuis la chaîne
-            CALL    BFLAG                   ; Attend que le LCD soit prêt (Busy Flag = 0)
-            OUT     (PIO1_DATA_LCD), A      ; Envoie le caractère sur le bus données
-            CALL    DATAENABLE              ; Génère l'impulsion Enable avec RS=1 (données)
-            INC     HL                      ; Avance au caractère suivant
-            LD      A, (HL)                 ; Pré-charge pour tester le terminateur
-            OR      A                       ; Met à jour le flag Z (Z=1 si A=0)
-            JP      NZ, PRINT_MESSAGE       ; Si pas terminateur → continue
+            LD      A, (HL)                 ; Charge le caractÃ¨re courant depuis la chaÃ®ne
+            CALL    BFLAG                   ; Attend que le LCD soit prÃªt (Busy Flag = 0)
+            OUT     (PIO1_DATA_LCD), A      ; Envoie le caractÃ¨re sur le bus donnÃ©es
+            CALL    DATAENABLE              ; GÃ©nÃ¨re l'impulsion Enable avec RS=1 (donnÃ©es)
+            INC     HL                      ; Avance au caractÃ¨re suivant
+            LD      A, (HL)                 ; PrÃ©-charge pour tester le terminateur
+            OR      A                       ; Met Ã  jour le flag Z (Z=1 si A=0)
+            JP      NZ, PRINT_MESSAGE       ; Si pas terminateur â continue
             RET
 
-; Affiche le caractère ASCII contenu dans A
+; Affiche le caractÃ¨re ASCII contenu dans A
 PRINT_CHAR:
-            OUT     (PIO1_DATA_LCD), A      ; Envoie le caractère sur le bus données LCD
-            CALL    DATAENABLE              ; Génère l'impulsion Enable (RS=1)
+            OUT     (PIO1_DATA_LCD), A      ; Envoie le caractÃ¨re sur le bus donnÃ©es LCD
+            CALL    DATAENABLE              ; GÃ©nÃ¨re l'impulsion Enable (RS=1)
             RET
 
-; Affiche un espace (commodité)
+; Affiche un espace (commoditÃ©)
 SPACE:
             LD      A, " "                  ; Code ASCII espace = $20
             CALL    PRINT_CHAR
             RET
 
-; Envoie une commande (instruction) au LCD — RS=0, impulsion Enable
+; Envoie une commande (instruction) au LCD â RS=0, impulsion Enable
 LCD_INST:
             OUT     (PIO1_DATA_LCD), A      ; Envoie la commande sur le bus
-            CALL    BFLAG                   ; Attend que le LCD soit prêt
-            CALL    ENABLE                  ; Génère l'impulsion Enable (RS=0 = commande)
+            CALL    BFLAG                   ; Attend que le LCD soit prÃªt
+            CALL    ENABLE                  ; GÃ©nÃ¨re l'impulsion Enable (RS=0 = commande)
             RET
 
-; Efface l'écran LCD, remet CHAR_POS à 0 et vide le CHAR_BUFFER
+; Efface l'Ã©cran LCD, remet CHAR_POS Ã  0 et vide le CHAR_BUFFER
 CLEAR_SCREEN:
             CALL    BFLAG                   ; Attend que le LCD soit libre
             LD      A, clr_lcd              ; Commande HD44780 "Clear Display"
             OUT     (PIO1_DATA_LCD), A      ; Envoie la commande
-            CALL    ENABLE                  ; Impulsion Enable pour exécuter la commande
-            LD      BC, 100                 ; Clear Display est lente (~1.5 ms) → attend 100 ms
+            CALL    ENABLE                  ; Impulsion Enable pour exÃ©cuter la commande
+            LD      BC, 100                 ; Clear Display est lente (~1.5 ms) â attend 100 ms
             CALL    DELAY
             LD      HL, CHAR_POS            ; HL pointe sur la variable de position clavier
             XOR     A                       ; A = 0
-            LD      (HL), A                 ; Remet la position à 0
+            LD      (HL), A                 ; Remet la position Ã  0
             CALL    CHAR_BUFFER_CLS         ; Efface les 40 octets du buffer de saisie
             RET
 
-; Remplit CHAR_BUFFER de 40 octets à 0 (efface la saisie en cours)
+; Remplit CHAR_BUFFER de 40 octets Ã  0 (efface la saisie en cours)
 CHAR_BUFFER_CLS:
             XOR     A                       ; A = 0 (valeur d'effacement)
-            LD      B, CHAR_BUFFER_SIZE     ; B = 40 (nombre d'octets à effacer)
-            LD      HL, CHAR_BUFFER         ; HL pointe sur le début du buffer
+            LD      B, CHAR_BUFFER_SIZE     ; B = 40 (nombre d'octets Ã  effacer)
+            LD      HL, CHAR_BUFFER         ; HL pointe sur le dÃ©but du buffer
 CHAR_BUFFER_CLS1:
-            LD      (HL), A                 ; Écrit 0 dans l'octet courant
-            INC     HL                      ; Passe à l'octet suivant
-            DJNZ    CHAR_BUFFER_CLS1        ; Répète 40 fois
+            LD      (HL), A                 ; Ãcrit 0 dans l'octet courant
+            INC     HL                      ; Passe Ã  l'octet suivant
+            DJNZ    CHAR_BUFFER_CLS1        ; RÃ©pÃ¨te 40 fois
             RET
 
 ; Retour curseur en position 0 sans effacer le contenu (Home)
@@ -747,18 +751,18 @@ RET_HOME:
             LD      A, $02                  ; Commande HD44780 "Return Home"
             OUT     (PIO1_DATA_LCD), A
             CALL    ENABLE
-            LD      BC, 1                   ; Délai minimal
+            LD      BC, 1                   ; DÃ©lai minimal
             CALL    DELAY
             RET
 
-; Positionne le curseur texte à l'adresse (CURSEUR_ADR) — limite = $40 (2×20 maxi)
+; Positionne le curseur texte Ã  l'adresse (CURSEUR_ADR) â limite = $40 (2Ã20 maxi)
 CURSOR_LCD:
             CALL    BFLAG
             LD      C, $80                  ; Commande HD44780 "Set DDRAM Address" = $80 + offset
-            LD      A, (CURSEUR_ADR)        ; Charge l'offset curseur (0 à $40)
-            CP      $41                     ; L'offset dépasse la fin de l'écran ?
-            JR      NC, TESTFAILED          ; Oui (A > $40) → remet à 0
-            JR      Z, TESTFAILED           ; Oui (A = $41) → remet à 0
+            LD      A, (CURSEUR_ADR)        ; Charge l'offset curseur (0 Ã  $40)
+            CP      $41                     ; L'offset dÃ©passe la fin de l'Ã©cran ?
+            JR      NC, TESTFAILED          ; Oui (A > $40) â remet Ã  0
+            JR      Z, TESTFAILED           ; Oui (A = $41) â remet Ã  0
 CURS:
             ADD     A, C                    ; Calcule $80 + offset = adresse DDRAM
             OUT     (PIO1_DATA_LCD), A      ; Envoie la commande Set DDRAM Address
@@ -767,22 +771,22 @@ CURS:
             CALL    DELAY
             RET
 TESTFAILED:
-            XOR     A                       ; Remet l'offset à 0 (début de l'écran)
+            XOR     A                       ; Remet l'offset Ã  0 (dÃ©but de l'Ã©cran)
             LD      (CURSEUR_ADR), A
             JP      CURS                    ; Repositionne en 0
 
 
 ;===============================================================================
-;  SIGNAUX DE CONTRÔLE LCD (Enable / BusyFlag / DataEnable)
+;  SIGNAUX DE CONTRÃLE LCD (Enable / BusyFlag / DataEnable)
 ;===============================================================================
 
-; Attend que le LCD ne soit plus occupé (Busy Flag bit 7 = 0)
-; Bascule temporairement Port A en entrée pour lire le status
+; Attend que le LCD ne soit plus occupÃ© (Busy Flag bit 7 = 0)
+; Bascule temporairement Port A en entrÃ©e pour lire le status
 BFLAG:
             EX      AF, AF'             ; Sauvegarde AF dans le banc alternatif
             EXX                             ; Sauvegarde BC, DE, HL
-            LD      A, INPUT_MODE           ; Charge le mot de contrôle mode entrée
-            OUT     (PIO1_CTRL_DATA), A     ; Bascule Port A en entrée (pour lire BF)
+            LD      A, INPUT_MODE           ; Charge le mot de contrÃ´le mode entrÃ©e
+            OUT     (PIO1_CTRL_DATA), A     ; Bascule Port A en entrÃ©e (pour lire BF)
             LD      A, RW                   ; RW=1 (lecture), RS=0 (registre statut), E=0
             OUT     (PIO1_INST_LCD), A      ; Envoie sur Port B
             LD      A, RW|EP                ; RW=1, E=1 : front montant Enable
@@ -794,59 +798,59 @@ BFLAG:
             NOP
 BUSY1:
             IN      A, (PIO1_DATA_LCD)      ; Lit le registre de statut du LCD
-            BIT     7, A                    ; Teste le Busy Flag (bit 7 : 1=occupé, 0=prêt)
-            JR      NZ, BUSY1               ; LCD occupé → recommence
-            XOR     A                       ; A = 0 : remet RW, RS, E à 0
-            OUT     (PIO1_INST_LCD), A      ; Relâche les signaux de contrôle
+            BIT     7, A                    ; Teste le Busy Flag (bit 7 : 1=occupÃ©, 0=prÃªt)
+            JR      NZ, BUSY1               ; LCD occupÃ© â recommence
+            XOR     A                       ; A = 0 : remet RW, RS, E Ã  0
+            OUT     (PIO1_INST_LCD), A      ; RelÃ¢che les signaux de contrÃ´le
             LD      A, OUTPUT_MODE          ; Recharge le mode sortie
             OUT     (PIO1_CTRL_DATA), A     ; Rebascule Port A en sortie
             EX      AF, AF'             ; Restaure AF
             EXX                             ; Restaure BC, DE, HL
             RET
 
-; Génère une impulsion Enable pour une commande LCD (RS=0)
+; GÃ©nÃ¨re une impulsion Enable pour une commande LCD (RS=0)
 ENABLE:
             CALL    BFLAG                   ; Attend BF=0
             XOR     A                       ; RS=0, RW=0, E=0
             OUT     (PIO1_INST_LCD), A      ; Applique les signaux
-            CALL    BFLAG                   ; Attend encore (sécurité)
+            CALL    BFLAG                   ; Attend encore (sÃ©curitÃ©)
             LD      A, EP                   ; E=1 : front montant
             OUT     (PIO1_INST_LCD), A      ; Le LCD lit la commande sur ce front
             XOR     A                       ; E=0 : front descendant
             OUT     (PIO1_INST_LCD), A      ; Fin de l'impulsion Enable
             RET
 
-; Génère une impulsion Enable pour une donnée LCD (RS=1)
+; GÃ©nÃ¨re une impulsion Enable pour une donnÃ©e LCD (RS=1)
 DATAENABLE:
             LD      A, RS                   ; RS=1, RW=0, E=0
-            OUT     (PIO1_INST_LCD), A      ; Sélectionne le registre données
+            OUT     (PIO1_INST_LCD), A      ; SÃ©lectionne le registre donnÃ©es
             CALL    BFLAG                   ; Attend BF=0
             LD      A, RS|EP                ; RS=1, E=1 : front montant Enable
-            OUT     (PIO1_INST_LCD), A      ; Le LCD lit la donnée sur ce front
+            OUT     (PIO1_INST_LCD), A      ; Le LCD lit la donnÃ©e sur ce front
             LD      A, RS                   ; RS=1, E=0 : front descendant
             OUT     (PIO1_INST_LCD), A      ; Fin de l'impulsion
             RET
 
 
 ;===============================================================================
-;  AFFICHAGE MÉMOIRE (touche BACKSPACE)
+;  AFFICHAGE MÃMOIRE (touche BACKSPACE)
 ;===============================================================================
 
-; Affiche 8 octets en hexadécimal à partir de (MEM_POINTER)
+; Affiche 8 octets en hexadÃ©cimal Ã  partir de (MEM_POINTER)
 ; Format : "ADRESSE: $XXXX  YY YY YY YY YY YY YY YY"
-; Après affichage attend une touche (UP/DOWN pour naviguer de 8 en 8)
+; AprÃ¨s affichage attend une touche (UP/DOWN pour naviguer de 8 en 8)
 PRINT_MEM:
-            CALL    CLEAR_SCREEN            ; Efface l'écran
-            LD      HL, PRINT_MEM_MESSAGE   ; Charge l'en-tête "ADRESSE: $"
-            CALL    PRINT_MESSAGE           ; Affiche l'en-tête
+            CALL    CLEAR_SCREEN            ; Efface l'Ã©cran
+            LD      HL, PRINT_MEM_MESSAGE   ; Charge l'en-tÃªte "ADRESSE: $"
+            CALL    PRINT_MESSAGE           ; Affiche l'en-tÃªte
 
 ; Affiche l'octet haut de l'adresse (H)
             LD      HL, (MEM_POINTER)       ; Charge l'adresse 16 bits
             LD      A, H                    ; Prend l'octet haut
-            CALL    BN2HEX                  ; Convertit en 2 chiffres hex → H=chiffre1, L=chiffre2
+            CALL    BN2HEX                  ; Convertit en 2 chiffres hex â H=chiffre1, L=chiffre2
             LD      A, H                    ; Premier chiffre hex
             CALL    PRINT_CHAR
-            LD      A, L                    ; Deuxième chiffre hex
+            LD      A, L                    ; DeuxiÃ¨me chiffre hex
             CALL    PRINT_CHAR
 
 ; Affiche l'octet bas de l'adresse (L)
@@ -858,14 +862,14 @@ PRINT_MEM:
             LD      A, L
             CALL    PRINT_CHAR
 
-; Prépare le buffer de conversion et ajoute des espaces séparateurs
+; PrÃ©pare le buffer de conversion et ajoute des espaces sÃ©parateurs
             LD      HL, DECIMAL_OUT_BUFFER  ; Pointe sur le buffer
-            LD      B, 8                    ; 8 octets à effacer
-            CALL    CLEAR_BUFFER            ; Remet le buffer à 0
-            CALL    SPACE                   ; Espace séparateur
+            LD      B, 8                    ; 8 octets Ã  effacer
+            CALL    CLEAR_BUFFER            ; Remet le buffer Ã  0
+            CALL    SPACE                   ; Espace sÃ©parateur
             CALL    SPACE
 
-; Affiche 8 octets consécutifs en hexadécimal
+; Affiche 8 octets consÃ©cutifs en hexadÃ©cimal
             LD      HL, (MEM_POINTER)
             CALL    PRINT_BYTE              ; Affiche (HL) en hex + espace, INC HL
             CALL    PRINT_BYTE
@@ -876,42 +880,42 @@ PRINT_MEM:
             CALL    PRINT_BYTE
             CALL    PRINT_BYTE
 
-            CALL    KEYIN                   ; Attend une touche (UP/DOWN → navigue)
-            JP      PRINT_MEM               ; Ré-affiche avec la nouvelle adresse
+            CALL    KEYIN                   ; Attend une touche (UP/DOWN â navigue)
+            JP      PRINT_MEM               ; RÃ©-affiche avec la nouvelle adresse
 
 ; Affiche l'octet (HL) en hex + espace, puis INC HL
 PRINT_BYTE:
             PUSH    HL                      ; Sauvegarde HL
-            LD      A, (HL)                 ; Charge l'octet à afficher
-            CALL    BN2HEX                  ; Convertit → H=nibble haut ASCII, L=nibble bas ASCII
+            LD      A, (HL)                 ; Charge l'octet Ã  afficher
+            CALL    BN2HEX                  ; Convertit â H=nibble haut ASCII, L=nibble bas ASCII
             LD      A, H                    ; Premier chiffre hex
             CALL    PRINT_CHAR
-            LD      A, L                    ; Deuxième chiffre hex
+            LD      A, L                    ; DeuxiÃ¨me chiffre hex
             CALL    PRINT_CHAR
             CALL    SPACE                   ; Espace entre les octets
             POP     HL                      ; Restaure HL
             INC     HL                      ; Avance au prochain octet
             RET
 
-; Remplit B octets à 0 à partir de (HL)
+; Remplit B octets Ã  0 Ã  partir de (HL)
 CLEAR_BUFFER:
             XOR     A                       ; A = 0
-            LD      (HL), A                 ; Écrit 0
+            LD      (HL), A                 ; Ãcrit 0
             INC     HL                      ; Octet suivant
-            DJNZ    CLEAR_BUFFER            ; Répète B fois
+            DJNZ    CLEAR_BUFFER            ; RÃ©pÃ¨te B fois
             RET
 
 
 ;===============================================================================
-;  CONVERSIONS NUMÉRIQUES
+;  CONVERSIONS NUMÃRIQUES
 ;===============================================================================
 
-; Convertit l'octet dans A en deux caractères ASCII hexadécimaux
-; Résultat : H = nibble haut ASCII (ex: 'A'), L = nibble bas ASCII (ex: 'F')
+; Convertit l'octet dans A en deux caractÃ¨res ASCII hexadÃ©cimaux
+; RÃ©sultat : H = nibble haut ASCII (ex: 'A'), L = nibble bas ASCII (ex: 'F')
 BN2HEX:
             LD      B, A                    ; Sauvegarde la valeur originale dans B
             AND     $F0                     ; Isole les 4 bits hauts (masque les 4 bas)
-            RRCA                            ; Décale le nibble haut vers les bits 0-3
+            RRCA                            ; DÃ©cale le nibble haut vers les bits 0-3
             RRCA                            ; (4 rotations droite = divise par 16)
             RRCA
             RRCA
@@ -920,95 +924,95 @@ BN2HEX:
             LD      A, B                    ; Recharge la valeur originale
             AND     $0F                     ; Isole les 4 bits bas
             CALL    NASCII                  ; Convertit nibble 0-15 en ASCII
-            LD      L, A                    ; Stocke le deuxième chiffre hex dans L
+            LD      L, A                    ; Stocke le deuxiÃ¨me chiffre hex dans L
             RET
 
-; Convertit un nibble (valeur 0-15) en caractère ASCII ('0'-'9' ou 'A'-'F')
+; Convertit un nibble (valeur 0-15) en caractÃ¨re ASCII ('0'-'9' ou 'A'-'F')
 NASCII:
             CP      10                      ; Valeur < 10 ?
-            JR      C, NAS1                 ; Oui → c'est un chiffre '0'-'9'
-            ADD     A, 7                    ; Non → ajuste pour 'A'-'F' (car 'A' - '0' - 10 = 7)
+            JR      C, NAS1                 ; Oui â c'est un chiffre '0'-'9'
+            ADD     A, 7                    ; Non â ajuste pour 'A'-'F' (car 'A' - '0' - 10 = 7)
 NAS1:
             ADD     A, "0"                  ; Ajoute le code ASCII de '0' ($30)
-            RET                             ; Retourne le caractère ASCII dans A
+            RET                             ; Retourne le caractÃ¨re ASCII dans A
 
-; Convertit un entier 16 bits (DE) en chaîne décimale ASCII dans le buffer (HL)
+; Convertit un entier 16 bits (DE) en chaÃ®ne dÃ©cimale ASCII dans le buffer (HL)
 ; Algorithme : extraction successive des chiffres par division par 10 (rotation 16 bits)
 BIN_TO_DEC:
             LD      (BUFPTR), HL            ; Sauvegarde le pointeur de buffer
-            EX      DE, HL                  ; HL = valeur à convertir (DE → HL)
+            EX      DE, HL                  ; HL = valeur Ã  convertir (DE â HL)
             XOR     A                       ; A = 0
             LD      (CURLEN), A             ; Longueur courante du buffer = 0
             LD      A, H                    ; Charge l'octet haut pour tester le signe
             LD      (NGFLAG), A             ; Sauvegarde l'indicateur de signe
-            OR      A                       ; Met à jour le flag S (négatif si bit 7 = 1)
-            JP      P, CNVERT               ; Positif (bit 7=0) → conversion directe
+            OR      A                       ; Met Ã  jour le flag S (nÃ©gatif si bit 7 = 1)
+            JP      P, CNVERT               ; Positif (bit 7=0) â conversion directe
 
-; Valeur négative : calcul de la valeur absolue (complément à 2)
-            EX      DE, HL                  ; DE = valeur négative
+; Valeur nÃ©gative : calcul de la valeur absolue (complÃ©ment Ã  2)
+            EX      DE, HL                  ; DE = valeur nÃ©gative
             LD      HL, 0                   ; HL = 0
             OR      A                       ; Efface carry
             SBC     HL, DE                  ; HL = 0 - DE (valeur absolue)
 
-; Boucle de conversion : extrait les chiffres décimaux par division par 10
+; Boucle de conversion : extrait les chiffres dÃ©cimaux par division par 10
 CNVERT:
-            LD      E, 0                    ; E = reste de la division (initialisé à 0)
-            LD      B, 16                   ; 16 bits à traiter
+            LD      E, 0                    ; E = reste de la division (initialisÃ© Ã  0)
+            LD      B, 16                   ; 16 bits Ã  traiter
             OR      A                       ; Efface le carry avant la boucle
 DVLOOP:
-            RL      L                       ; Décale L à gauche, MSB → carry
-            RL      H                       ; Décale H à gauche, carry → LSB
-            RL      E                       ; Décale le reste, carry → LSB
+            RL      L                       ; DÃ©cale L Ã  gauche, MSB â carry
+            RL      H                       ; DÃ©cale H Ã  gauche, carry â LSB
+            RL      E                       ; DÃ©cale le reste, carry â LSB
             LD      A, E                    ; A = reste courant
             SUB     10                      ; Soustrait 10 (test si reste >= 10)
-            CCF                             ; Inverse le carry (si soustraction OK → carry=1)
-            JR      NC, DECCNT              ; Carry=0 → reste < 10, garde E intact
-            LD      E, A                    ; Carry=1 → reste >= 10, met à jour E = E - 10
+            CCF                             ; Inverse le carry (si soustraction OK â carry=1)
+            JR      NC, DECCNT              ; Carry=0 â reste < 10, garde E intact
+            LD      E, A                    ; Carry=1 â reste >= 10, met Ã  jour E = E - 10
 DECCNT:
-            DJNZ    DVLOOP                  ; Répète pour les 16 bits
-            RL      L                       ; Récupère le dernier bit du quotient
+            DJNZ    DVLOOP                  ; RÃ©pÃ¨te pour les 16 bits
+            RL      L                       ; RÃ©cupÃ¨re le dernier bit du quotient
             RL      H
 
 CHINS:
-            LD      A, E                    ; A = chiffre des unités (reste final)
+            LD      A, E                    ; A = chiffre des unitÃ©s (reste final)
             ADD     A, "0"                  ; Convertit en ASCII
-            CALL    INSERT                  ; Insère le chiffre en tête du buffer
+            CALL    INSERT                  ; InsÃ¨re le chiffre en tÃªte du buffer
             LD      A, H                    ; Teste si le quotient est nul
             OR      L
-            JR      NZ, CNVERT              ; Non → un autre chiffre à extraire
+            JR      NZ, CNVERT              ; Non â un autre chiffre Ã  extraire
 
 EXIT:
             LD      A, (NGFLAG)             ; Recharge l'indicateur de signe
             OR      A
-            JP      P, POS                  ; Positif → fin sans signe
-            LD      A, "-"                  ; Négatif → insère le signe moins
+            JP      P, POS                  ; Positif â fin sans signe
+            LD      A, "-"                  ; NÃ©gatif â insÃ¨re le signe moins
             CALL    INSERT
 POS:
             RET
 
-; Insère le caractère A en tête du buffer (décale les caractères existants d'une position)
+; InsÃ¨re le caractÃ¨re A en tÃªte du buffer (dÃ©cale les caractÃ¨res existants d'une position)
 INSERT:
             PUSH    HL                      ; Sauvegarde HL
-            PUSH    AF                      ; Sauvegarde A (le caractère à insérer)
+            PUSH    AF                      ; Sauvegarde A (le caractÃ¨re Ã  insÃ©rer)
             LD      HL, (BUFPTR)            ; HL = pointeur courant dans le buffer
-            LD      D, H                    ; DE = HL + 1 (destination du décalage)
+            LD      D, H                    ; DE = HL + 1 (destination du dÃ©calage)
             LD      E, L
             INC     DE
             LD      (BUFPTR), DE            ; Avance le pointeur de 1
             LD      A, (CURLEN)             ; Charge la longueur courante
             OR      A                       ; Longueur = 0 ?
-            JR      Z, EXITMR               ; Oui → pas de décalage nécessaire
-            LD      C, A                    ; BC = longueur (B=0 déjà)
+            JR      Z, EXITMR               ; Oui â pas de dÃ©calage nÃ©cessaire
+            LD      C, A                    ; BC = longueur (B=0 dÃ©jÃ )
             LD      B, 0
-            LDDR                            ; Décale BC octets de (HL) vers (DE) en décrémentant (crée la place)
+            LDDR                            ; DÃ©cale BC octets de (HL) vers (DE) en dÃ©crÃ©mentant (crÃ©e la place)
 EXITMR:
             LD      A, (CURLEN)             ; Recharge la longueur
-            INC     A                       ; Incrémente la longueur
+            INC     A                       ; IncrÃ©mente la longueur
             LD      (CURLEN), A             ; Sauvegarde la nouvelle longueur
-            LD      (HL), A                 ; Écrit la longueur en première case du buffer (octet 0)
+            LD      (HL), A                 ; Ãcrit la longueur en premiÃ¨re case du buffer (octet 0)
             EX      DE, HL                  ; HL = BUFPTR + 1 (position d'insertion)
-            POP     AF                      ; Restaure A (le caractère)
-            LD      (HL), A                 ; Écrit le caractère en tête
+            POP     AF                      ; Restaure A (le caractÃ¨re)
+            LD      (HL), A                 ; Ãcrit le caractÃ¨re en tÃªte
             POP     HL                      ; Restaure HL
             RET
 
@@ -1017,28 +1021,28 @@ EXITMR:
 ;  TEMPORISATION
 ;===============================================================================
 
-; Tempo logicielle — BC = durée en millisecondes (~4000 cycles d'horloge par ms)
+; Tempo logicielle â BC = durÃ©e en millisecondes (~4000 cycles d'horloge par ms)
 DELAY:
             PUSH    AF                      ; Sauvegarde AF
             PUSH    HL                      ; Sauvegarde HL
-            LD      DE,-1                   ; DE = -1 (valeur de décrémentation)
+            LD      DE,-1                   ; DE = -1 (valeur de dÃ©crÃ©mentation)
 LOOP1:
-            LD      HL, 172                 ; HL = 172 (calibré pour ~1 ms à la fréquence du CPU)
+            LD      HL, 172                 ; HL = 172 (calibrÃ© pour ~1 ms Ã  la frÃ©quence du CPU)
 LOOP2:
-            ADD     HL, DE                  ; Décrémente HL (HL = HL - 1)
-            JR      C, LOOP2                ; Carry = débordement → pas encore à 0, continue
-            DEC     BC                      ; Décrémente le compteur de ms
+            ADD     HL, DE                  ; DÃ©crÃ©mente HL (HL = HL - 1)
+            JR      C, LOOP2                ; Carry = dÃ©bordement â pas encore Ã  0, continue
+            DEC     BC                      ; DÃ©crÃ©mente le compteur de ms
             LD      A, B                    ; Teste si BC = 0
             OR      C                       ; A = B OR C
-            JP      NZ, LOOP1               ; BC ≠ 0 → continue pour une autre ms
+            JP      NZ, LOOP1               ; BC â  0 â continue pour une autre ms
             POP     HL                      ; Restaure HL
             POP     AF                      ; Restaure AF
             RET
 
 
 ;===============================================================================
-;  DONNÉES GRAPHIQUES — BITMAP 128x64
-;  3 répétitions × 20 lignes × 16 octets = 960 octets
+;  DONNÃES GRAPHIQUES â BITMAP 128x64
+;  3 rÃ©pÃ©titions Ã 20 lignes Ã 16 octets = 960 octets
 ;===============================================================================
 
 BITMAP1:
@@ -1057,18 +1061,18 @@ SPRITE:
 
 ;===============================================================================
 ;  TABLE CLAVIER (org $0880)
-;  Codes spéciaux : $F1=haut $F2=bas $F3=gauche $F4=droite
+;  Codes spÃ©ciaux : $F1=haut $F2=bas $F3=gauche $F4=droite
 ;  $0D=Enter  $1B=Esc  $08=BS  $0F=Shift
 ;===============================================================================
 
 .ORG    $0780
 
 KEY_MAP:  ; Table minuscules / symboles
-            DB      "????????"              ; Ligne 0 : touches non assignées
+            DB      "????????"              ; Ligne 0 : touches non assignÃ©es
             DB      "@abcdefg"              ; Ligne 1
             DB      "hijklmno"              ; Ligne 2
             DB      "pqrstuvw"              ; Ligne 3
-            DB      "xyz", $F1, $F2, $F3, $F4, " "  ; Ligne 4 : xyz, flèches, espace
+            DB      "xyz", $F1, $F2, $F3, $F4, " "  ; Ligne 4 : xyz, flÃ¨ches, espace
             DB      "01234567"              ; Ligne 5
             DB      "89::,-./"              ; Ligne 6
             DB      $0D, $1B, $08, "????", $0F  ; Ligne 7 : Enter, Esc, BS, Shift
@@ -1085,35 +1089,35 @@ KEY_MAP_UPPER:  ; Table majuscules / symboles shift
 
 
 ;===============================================================================
-;  VARIABLES RAM (org $0900) — initialisées par LDIR depuis INIT_REG
+;  VARIABLES RAM (org $0900) â initialisÃ©es par LDIR depuis INIT_REG
 ;===============================================================================
 
 .ORG    $0800
 
-DEBUT_RAM:  DB      $AA                     ; Marqueur init ($AA = RAM initialisée)
+DEBUT_RAM:  DB      $AA                     ; Marqueur init ($AA = RAM initialisÃ©e)
 DEBUT_RAM_1: DB      $00                    ; Pointeur clavier
 DEBUT_RAM_2: DB      $00                    ; Retour chariot
 LCD_AC_X:   DB      $00, $80                ; Adresse X curseur graphique (2 octets)
 LCD_AC_Y:   DB      $00, $80                ; Adresse Y curseur graphique (2 octets)
 POS_X:      DB      $00, $00                ; Position X texte
 POS_Y:      DB      $00, $08                ; Position Y texte
-MEM_POINTER: DB      $00, $08               ; Pointeur PRINT_MEM (navigation mémoire)
+MEM_POINTER: DB      $00, $08               ; Pointeur PRINT_MEM (navigation mÃ©moire)
 ROW:        DB      $00                     ; Ligne courante
 COLUMN:     DB      $08                     ; Colonne courante
 PIO_TEST:   DB      $AA                     ; Octet tournant pour diagnostic PIO
 DISPLAY_MODE: DB      GRAPH_MODE            ; Mode LCD actif ($0E=texte / $3E=graphique)
-COUNTER:    DB      $00, $00                ; Compteur IRQ 16 bits (incrémenté à chaque IRQ)
+COUNTER:    DB      $00, $00                ; Compteur IRQ 16 bits (incrÃ©mentÃ© Ã  chaque IRQ)
 COUNTER_2_BYTE: DB      $00, $00            ; Compteur secondaire
 BUFPTR:     DB      $00, $00                ; Pointeur courant buffer BIN>DEC
 CURLEN:     DB      $00                     ; Longueur courante buffer BIN>DEC
 NGFLAG:     DB      $00                     ; Indicateur signe BIN>DEC (0=positif)
-DECIMAL_OUT_BUFFER: DB      0, 0, 0, 0, 0, 0, 0, 0  ; Buffer sortie décimale (8 octets)
+DECIMAL_OUT_BUFFER: DB      0, 0, 0, 0, 0, 0, 0, 0  ; Buffer sortie dÃ©cimale (8 octets)
 DISPLAY:    DB      $00, $00                ; Compteur de passes affichage graphique
-KEY_BUFFER: DB      $00, $00                ; Dernière touche lue
-MEM_BUFFER: DB      "12345", $00            ; Buffer mémoire de test
+KEY_BUFFER: DB      $00, $00                ; DerniÃ¨re touche lue
+MEM_BUFFER: DB      "12345", $00            ; Buffer mÃ©moire de test
 BIT_BUFFER: DB      $00, $00                ; Buffer de bits
-CURSEUR_ADR: DB      $00                    ; Adresse curseur texte (0 à $40)
-CHAR_POS:   DB      $00                     ; Index courant dans CHAR_BUFFER (0 à 39)
+CURSEUR_ADR: DB      $00                    ; Adresse curseur texte (0 Ã  $40)
+CHAR_POS:   DB      $00                     ; Index courant dans CHAR_BUFFER (0 Ã  39)
 char_in:    DB      $00
 .ORG    $0850
 CHAR_BUFFER:
