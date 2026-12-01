@@ -8986,6 +8986,7 @@ function ghAskToken(forPush = false) {
 // ── Navigation : chemin courant et historique ───────────────────────
 let ghCurrentPath = '';          // '' = racine du repo
 let ghPathHistory  = [];         // pile des chemins visités
+let ghItemsCache   = [];         // cache des items listés (pour onclick par index)
 
 // ── Ouvre la modal et liste le contenu d'un dossier ─────────────────
 async function githubLoadModal(path) {
@@ -9027,18 +9028,20 @@ async function githubLoadModal(path) {
         const dirs  = items.filter(f => f.type === 'dir').sort((a,b) => a.name.localeCompare(b.name));
         const files = items.filter(f => f.type === 'file').sort((a,b) => a.name.localeCompare(b.name));
         const sorted = [...dirs, ...files];
+        // Stocker dans le cache pour accès sûr par index (évite les problèmes de guillemets)
+        ghItemsCache = sorted;
 
         if(!sorted.length) {
             list.innerHTML = '<span style="color:#aaa;">Dossier vide.</span>' + ghTokenBtns();
             return;
         }
 
-        list.innerHTML = sorted.map(f => {
+        list.innerHTML = sorted.map((f, i) => {
             if(f.type === 'dir') {
                 return `<div style="display:flex;align-items:center;gap:8px;
                             padding:8px 10px;margin-bottom:4px;background:rgba(255,255,255,0.04);
                             border-radius:6px;border:1px solid rgba(100,150,255,0.3);cursor:pointer;"
-                         onclick="ghNavInto('${f.path}')"
+                         onclick="ghNavInto(${i})"
                          onmouseover="this.style.background='rgba(100,150,255,0.15)'"
                          onmouseout="this.style.background='rgba(255,255,255,0.04)'">
                     <span style="color:#90caf9;">📁 ${f.name}/</span>
@@ -9047,11 +9050,11 @@ async function githubLoadModal(path) {
                 const ext = f.name.split('.').pop().toLowerCase();
                 const icon = ext === 'asm' ? '📄' : (ext === 'html' ? '🌐' : '📃');
                 const isViewable = ['asm','html','txt','md','json','s','z80'].includes(ext);
-                if(!isViewable) return ''; // masquer les fichiers non-texte
+                if(!isViewable) return '';
                 return `<div style="display:flex;align-items:center;justify-content:space-between;
                             padding:8px 10px;margin-bottom:4px;background:rgba(255,255,255,0.04);
                             border-radius:6px;border:1px solid rgba(76,175,80,0.3);cursor:pointer;"
-                         onclick="githubLoadFile('${f.path}','${f.sha}')"
+                         onclick="ghOpenFile(${i})"
                          onmouseover="this.style.background='rgba(76,175,80,0.15)'"
                          onmouseout="this.style.background='rgba(255,255,255,0.04)'">
                     <span style="color:#81c784;">${icon} ${f.name}</span>
@@ -9064,10 +9067,19 @@ async function githubLoadModal(path) {
     }
 }
 
-// ── Naviguer dans un sous-dossier (empile l'historique) ─────────────
-function ghNavInto(folderPath) {
+// ── Naviguer dans un sous-dossier via index du cache ────────────────
+function ghNavInto(idx) {
+    const f = ghItemsCache[idx];
+    if(!f) return;
     ghPathHistory.push(ghCurrentPath);
-    githubLoadModal(folderPath);
+    githubLoadModal(f.path);
+}
+
+// ── Ouvrir un fichier via index du cache ─────────────────────────────
+function ghOpenFile(idx) {
+    const f = ghItemsCache[idx];
+    if(!f) return;
+    githubLoadFile(f.path, f.sha);
 }
 
 // ── Naviguer vers un chemin précis (fil d'Ariane) ───────────────────
