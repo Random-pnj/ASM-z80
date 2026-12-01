@@ -1,6 +1,7 @@
 ; routine lcd text mode
-; Sauvegardé le 01.12.2026 21:39:09
-; Émulateur Z80 — github.com/Random-pnj/ASM-z80
+; Sauvegardé le 30/11/26 21:11
+; Émulateur Z80 — Assembleur Complet
+;============================================================
 
 ; base optimisé test routine init lcd
 ; Sauvegardé le 22.11.2026 21:04:15

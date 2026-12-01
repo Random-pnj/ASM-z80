@@ -1,6 +1,7 @@
 ; i2c
-; Sauvegardé le 01.12.2026 21:39:07
-; Émulateur Z80 — github.com/Random-pnj/ASM-z80
+; Sauvegardé le 30/11/26 20:46
+; Émulateur Z80 — Assembleur Complet
+;============================================================
 
 ; =============================================================================
 ;  TEST I2C ISOLE - clignotement du retro-eclairage du module PCF8574
