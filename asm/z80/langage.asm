@@ -1,4 +1,28 @@
 ; langage
+;Modifications dans le fichier :
+
+;ENTER_PRESSED → appelle maintenant TOKENIZE au lieu de CLEAR_SCREEN
+;TOKENIZE (nouveau) — dispatch vers PRINT / CLS / PEEK / POKE / LET
+;MATCH_KW (nouveau) — comparaison mot-clé avec HL avancé si match
+;CMD_PRINT (nouveau) — PRINT "texte" ou PRINT A (variable)
+;CMD_CLS (nouveau) — alias propre pour CLEAR_SCREEN
+;CMD_PEEK (nouveau) — lit un octet en mémoire : PEEK $0800
+;CMD_POKE (nouveau) — écrit en mémoire : POKE $0810,$3E
+;CMD_LET (nouveau) — affecte une variable : LET A=5
+;PARSE_HEX16 / PARSE_HEX8 / HEX_NIBBLE (nouveau) — parseur hexadécimal pour PEEK/POKE
+;VAR_BASE ($0858) — 26 octets RAM pour les variables A–Z
+;Mots-clés : KW_PRINT, KW_CLS, KW_PEEK, KW_POKE, KW_LET en ROM
+
+;Ce que tu peux tester sur l'émulateur :
+
+;CLS
+;PRINT "HELLO"
+;LET A=7
+;PRINT A
+;PEEK $0800
+;POKE $0810,$3E
+
+
 ; Sauvegardé le 01/12/26 20:57
 ; Émulateur Z80 — Assembleur Complet
 ;============================================================
