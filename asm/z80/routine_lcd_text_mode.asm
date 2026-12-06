@@ -1,5 +1,5 @@
 ; routine_lcd_text_mode
-; Sauvegardé le 01.12.2026 22:22:06
+; Sauvegardé le 06.12.2026 10:35:00
 ; Émulateur Z80 — github.com/Random-pnj/ASM-z80
 
 ; routine lcd text mode
