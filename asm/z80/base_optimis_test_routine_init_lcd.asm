@@ -1,5 +1,5 @@
 ; base_optimis_test_routine_init_lcd
-; Sauvegardé le 01.12.2026 22:22:08
+; Sauvegardé le 06.12.2026 10:35:02
 ; Émulateur Z80 — github.com/Random-pnj/ASM-z80
 
 ; base optimisÃ© test routine init lcd
