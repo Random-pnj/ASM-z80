@@ -2089,6 +2089,14 @@ CHAR_BUFFER:
             <option value="4x20">4×20</option>
             <option value="4x40">4×40</option>
           </select>
+          <!-- Câblage RS/EN/RW (HD44780 uniquement) -->
+          <select id="lcd-ctrl-port-select" onchange="lcdSetCtrlPort(this.value)"
+            title="Port sur lequel sont câblés RS / EN / RW du LCD"
+            style="font-size:12px;background:#1a2a3a;color:#ffd600;border:1px solid #ffd600;
+                   border-radius:4px;padding:3px 8px;cursor:pointer;font-weight:bold;display:none;">
+            <option value="B">RS/EN/RW : Port B ($21)</option>
+            <option value="A">RS/EN/RW : Port A (bits 0-2)</option>
+          </select>
           <!-- Badge mode ST7920 -->
           <span id="st7920-badge" class="st7920-mode-badge">TEXT</span>
           <!-- 2×8 LEDs physiques : $22=Bleues, $23=Jaunes -->
@@ -5375,6 +5383,8 @@ class HD44780 {
         this.lastEP = false;
         this.bits4 = false;      // Interface 4 bits (DL=0) — false = 8 bits (état après reset)
         this.nibPending = null;  // Nibble haut en attente (mode 4 bits)
+        this.ctrlOnA = false;    // true = RS/EN/RW câblés sur le Port A ($20, bits 0-2) au lieu du Port B ($21)
+        this._nA = 0; this._nB = 0; this._hinted = false;  // aide : détecte un mauvais réglage Port A / Port B
         this._blinkState = false;
         this._blinkTimer = null;
         this._dirty = true;
@@ -5407,6 +5417,7 @@ class HD44780 {
         this.lastEP = false;
         this.bits4 = false;      // Un reset remet le LCD en interface 8 bits
         this.nibPending = null;
+        this._nA = 0; this._nB = 0; this._hinted = false;
         this._blinkState = false;
         this._dirty = true;
         lcdBuildGrid();
@@ -5416,10 +5427,31 @@ class HD44780 {
     // Appelé à chaque OUT vers le port de données ($20)
     writeData(val) {
         this.dataPort = val;
+        if(!this.ctrlOnA && !this._hinted && ++this._nA >= 12 && this._nB === 0) {
+            this._hinted = true;
+            log('💡 Le programme écrit sur le Port A ($20) mais jamais sur le Port B ($21) : si RS/EN/RW sont câblés sur le Port A, choisis « RS/EN/RW : Port A (bits 0-2) » dans le panneau LCD.', 'warn');
+        }
+        if(this.ctrlOnA) {
+            // RS/EN/RW sur le même port (bits 0-2) : masques pris dans les EQU du programme
+            const e = (typeof asm !== 'undefined' && asm && asm.equates) ? asm.equates : {};
+            this.RS = (e['RS'] !== undefined) ? e['RS'] : 0x02;
+            this.EP = (e['EP'] !== undefined) ? e['EP'] : 0x01;
+            this.RW = (e['RW'] !== undefined) ? e['RW'] : 0x04;
+            this.writeCtrl(val);
+        }
+    }
+
+    // Choix du câblage de RS/EN/RW : Port B ($21, par défaut) ou Port A ($20, bits 0-2)
+    setCtrlOnA(on) {
+        this.ctrlOnA = !!on;
+        if(!this.ctrlOnA) { this.RS = 0x01; this.EP = 0x0A; this.RW = 0x04; }
+        this.prevCtrl = 0;
+        this.nibPending = null;
     }
 
     // Appelé à chaque OUT vers le port de contrôle ($21)
     writeCtrl(val) {
+        if(!this.ctrlOnA) this._nB++;
         const epNow  = !!(val & this.EP);
         const epWas  = !!(this.prevCtrl & this.EP);
         const rwWas  = !!(this.prevCtrl & this.RW);  // RW pendant que EP était haut
@@ -5742,9 +5774,13 @@ function lcdSetController(type) {
     if(type === 'HD44780') {
         lcd = _hd44780;
         if(sizeSelect) { sizeSelect.style.display = ''; sizeSelect.value = lcd.ROWS + 'x' + lcd.COLS; }
+        const cpSel = document.getElementById('lcd-ctrl-port-select');
+        if(cpSel) { cpSel.style.display = ''; cpSel.value = lcd.ctrlOnA ? 'A' : 'B'; }
         if(badge) badge.style.display = 'none';
     } else {
         lcd = _st7920;
+        const cpSel = document.getElementById('lcd-ctrl-port-select');
+        if(cpSel) cpSel.style.display = 'none';
         if(sizeSelect) sizeSelect.style.display = 'none';
         if(badge) badge.style.display = '';
     }
@@ -5763,11 +5799,27 @@ function lcdSetSize(sizeStr) {
     _lcdSaveChoice();
 }
 
+// Câblage RS/EN/RW du HD44780 : 'B' = Port B ($21), 'A' = Port A (bits 0-2)
+function lcdSetCtrlPort(v) {
+    _hd44780.setCtrlOnA(v === 'A');
+    log(`🖥️ LCD : RS/EN/RW sur le Port ${v === 'A' ? 'A ($20, bits 0-2)' : 'B ($21)'}`, 'info');
+    _lcdSaveChoice();
+    // Le programme doit refaire l'init du LCD avec le nouveau câblage : reset CPU + LCD,
+    // et relance si le programme tournait (sinon le LCD reste vide ou affiche n'importe quoi).
+    if(compiled) {
+        const wasRunning = (runInterval !== null);
+        reset();
+        if(wasRunning) run();
+    } else {
+        _hd44780.reset();
+    }
+}
+
 // Mémorise le choix d'écran (contrôleur + taille) entre deux sessions
 function _lcdSaveChoice() {
     try {
         localStorage.setItem('z80emu_lcd_choice', JSON.stringify({
-            ctrl: controllerType, size: _hd44780.ROWS + 'x' + _hd44780.COLS }));
+            ctrl: controllerType, size: _hd44780.ROWS + 'x' + _hd44780.COLS, ctrlA: !!_hd44780.ctrlOnA }));
     } catch(e) {}
 }
 
@@ -5792,6 +5844,7 @@ function _lcdSaveChoice() {
     if(c.ctrl === 'HD44780') {
         const [rows, cols] = String(c.size).split('x').map(Number);
         if(rows && cols) { _hd44780.ROWS = rows; _hd44780.COLS = cols; }
+        _hd44780.setCtrlOnA(!!c.ctrlA);
     }
     lcdSetController(c.ctrl);
 })();
@@ -5838,9 +5891,11 @@ cpu.onOut = (port, val) => {
     if(port === LCD_DATA) {
         lcd.writeData(val);
         updateLeds('blue', val);         // Port A → LEDs bleues
+        // RS/EN/RW sur le Port A : c'est ici (et plus sur le Port B) que l'écran doit être redessiné
+        if(lcd.ctrlOnA && lcd._dirty) lcd.render();
     }
     if(port === LCD_CTRL) {
-        lcd.writeCtrl(val);
+        if(!lcd.ctrlOnA) lcd.writeCtrl(val);   // Port B libre si RS/EN/RW sont sur le Port A
         updateLeds('yellow', val);       // Port B → LEDs jaunes (RS/EP/RW)
         if(lcd._dirty) lcd.render();
     }
@@ -7047,8 +7102,14 @@ libRender();
 const GH_CFG_KEY = 'z80emu_github_config_v1';
 
 function ghSaveConfig() {
+    const rawTok = document.getElementById('gh-token').value;
+    const cleanTok = ghCleanToken(rawTok);
+    if(cleanTok !== rawTok) {
+        ghLog('⚠ Le token contenait des caractères invalides (espaces, caractères invisibles ou « • … ») : ils ont été retirés. Si la connexion échoue (401), recopie le token depuis GitHub.', '#ff9800');
+        document.getElementById('gh-token').value = cleanTok;
+    }
     const cfg = {
-        token  : document.getElementById('gh-token').value,
+        token  : cleanTok,
         repo   : document.getElementById('gh-repo').value.trim(),
         folder : document.getElementById('gh-folder').value.trim().replace(/\/$/, ''),
         branch : document.getElementById('gh-branch').value.trim() || 'main'
@@ -7096,10 +7157,17 @@ function ghClearLog() {
     document.getElementById('gh-log').innerHTML = '';
 }
 
+/** Nettoie un token : ne garde que les caractères ASCII imprimables (sans espace).
+ *  Un caractère invisible ou non-latin1 (espace insécable, «…», «•», guillemets
+ *  typographiques) fait échouer fetch() : "String contains non ISO-8859-1 code point". */
+function ghCleanToken(t) {
+    return String(t || '').replace(/[^\x21-\x7E]/g, '');
+}
+
 /** Retourne les en-têtes fetch pour l'API GitHub */
 function ghHeaders(token) {
     return {
-        'Authorization': `token ${token}`,
+        'Authorization': `token ${ghCleanToken(token)}`,
         'Accept': 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
         'Content-Type': 'application/json'
@@ -8990,7 +9058,7 @@ function ghGetToken() {
     return localStorage.getItem('gh_token') || '';
 }
 function ghSetToken(t) {
-    localStorage.setItem('gh_token', t.trim());
+    localStorage.setItem('gh_token', ghCleanToken(t));
 }
 function ghClearToken() {
     localStorage.removeItem('gh_token');
@@ -9044,7 +9112,7 @@ async function githubLoadModal(path) {
     const token = ghGetToken();
     try {
         const headers = { 'Accept': 'application/vnd.github.v3+json' };
-        if(token) headers['Authorization'] = `token ${token}`;
+        if(token) headers['Authorization'] = `token ${ghCleanToken(token)}`;
         const apiPath = path ? `${GH_API}/repos/${GH_REPO}/contents/${path}` : `${GH_API}/repos/${GH_REPO}/contents/`;
         const resp = await fetch(apiPath, { headers });
         if(!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -9155,7 +9223,7 @@ async function githubLoadFile(path, sha) {
     const token = ghGetToken();
     try {
         const headers = { 'Accept': 'application/vnd.github.v3+json' };
-        if(token) headers['Authorization'] = `token ${token}`;
+        if(token) headers['Authorization'] = `token ${ghCleanToken(token)}`;
         const resp = await fetch(`${GH_API}/repos/${GH_REPO}/contents/${path}`, { headers });
         if(!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data    = await resp.json();
@@ -9212,7 +9280,7 @@ async function githubPush() {
         const resp = await fetch(`${GH_API}/repos/${GH_REPO}/contents/${path}`, {
             method : 'PUT',
             headers: {
-                'Authorization': `token ${token}`,
+                'Authorization': `token ${ghCleanToken(token)}`,
                 'Accept'       : 'application/vnd.github.v3+json',
                 'Content-Type' : 'application/json'
             },
