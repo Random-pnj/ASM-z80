@@ -2119,6 +2119,7 @@ CHAR_BUFFER:
               <span>Ligne: <b id="lcd-ln">1</b></span>
               <span>Col: <b id="lcd-col">0</b></span>
               <span id="lcd-disp-state" style="color:#4caf50;">ON</span>
+              <span>IF: <b id="lcd-if">8 bits</b></span>
             </div>
             <div style="margin-top:6px;color:#666;font-size:10px;">
               <b style="color:#2979ff;">Port $20</b> = PIO1 port A : données LCD + LEDs bleues<br>
@@ -5372,6 +5373,8 @@ class HD44780 {
         this.EP = 0x0A;
         this.RW = 0x04;
         this.lastEP = false;
+        this.bits4 = false;      // Interface 4 bits (DL=0) — false = 8 bits (état après reset)
+        this.nibPending = null;  // Nibble haut en attente (mode 4 bits)
         this._blinkState = false;
         this._blinkTimer = null;
         this._dirty = true;
@@ -5402,6 +5405,8 @@ class HD44780 {
         this.shift = 0;
         this.prevCtrl = 0;
         this.lastEP = false;
+        this.bits4 = false;      // Un reset remet le LCD en interface 8 bits
+        this.nibPending = null;
         this._blinkState = false;
         this._dirty = true;
         lcdBuildGrid();
@@ -5422,8 +5427,22 @@ class HD44780 {
         // Falling edge EP — écriture seulement si RW=0 (BFLAG a RW=1 → ignoré)
         if(epWas && !epNow && !rwWas) {
             const rs = !!(this.prevCtrl & this.RS);
-            if(rs) this.writeChar(this.dataPort);
-            else   this.writeInst(this.dataPort);
+            if(this.bits4) {
+                // Interface 4 bits : seuls D4-D7 (bits 7-4 du port) sont lus.
+                // 1ère impulsion = nibble haut, 2ème impulsion = nibble bas → exécution.
+                const nib = this.dataPort & 0xF0;
+                if(this.nibPending === null) {
+                    this.nibPending = nib;
+                } else {
+                    const byte = this.nibPending | (nib >> 4);
+                    this.nibPending = null;
+                    if(rs) this.writeChar(byte);
+                    else   this.writeInst(byte);
+                }
+            } else {
+                if(rs) this.writeChar(this.dataPort);
+                else   this.writeInst(this.dataPort);
+            }
             this._dirty = true;
         }
         this.prevCtrl = val;
@@ -5468,8 +5487,13 @@ class HD44780 {
         } else if((cmd & 0xC0) === 0x40) { // Set CGRAM address (bit7=0, bit6=1)
             this.ac = cmd & 0x3F;           // bits 5..0 = adresse CGRAM (0..63)
             this.acMode = 'cgram';
+        } else if((cmd & 0xE0) === 0x20) { // Function set : DL=bit4 (1=8 bits, 0=4 bits)
+            const was4 = this.bits4;
+            this.bits4 = !(cmd & 0x10);
+            this.nibPending = null;         // resynchronise la séquence de nibbles
+            if(this.bits4 !== was4) log(`🖥️ LCD HD44780 : interface ${this.bits4 ? '4' : '8'} bits`, 'info');
         }
-        // Function set, etc. ignorés
+        // Autres instructions ignorées
     }
 
     // Dessine un caractère CGRAM (slot 0-7) dans une cellule lcd-char
@@ -5624,6 +5648,8 @@ class HD44780 {
         if(colEl) colEl.textContent = curCol;
         const stEl = document.getElementById('lcd-disp-state');
         if(stEl) { stEl.textContent=this.displayOn?'ON':'OFF'; stEl.style.color=this.displayOn?'#4caf50':'#f44336'; }
+        const ifEl = document.getElementById('lcd-if');
+        if(ifEl) { ifEl.textContent = this.bits4 ? '4 bits' : '8 bits'; ifEl.style.color = this.bits4 ? '#ffd600' : ''; }
 
         // DDRAM viewer — toutes les lignes
         const ddr = document.getElementById('lcd-ddram');
